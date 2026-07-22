@@ -41,6 +41,7 @@
   .subtitle{display:flex; align-items:center; gap:12px; margin:2px auto 0;
     font-family:var(--ui); font-weight:800; letter-spacing:.42em; font-size:12px; color:var(--pink)}
   .subtitle::before,.subtitle::after{content:""; width:34px; height:1px; background:var(--pink); opacity:.6}
+  .skull-sub{display:none}
   .tagline{text-align:center; color:var(--dim); font-size:14px; margin:22px auto 30px; max-width:520px; line-height:1.55}
 
   /* ── hub cards ── */
@@ -51,9 +52,11 @@
     header{gap:10px; margin:0 0 2px}
     .wordmark{gap:5px}
     .word{width:116px; max-width:40vw}
-    .skull{width:50px; filter:drop-shadow(0 0 8px rgba(239,44,68,.38))}
-    .subtitle{font-size:10px; letter-spacing:.3em; margin-top:4px}
-    .subtitle::before,.subtitle::after{width:18px}
+    .skull{display:none}
+    .subtitle{font-size:10px; letter-spacing:.3em; margin-top:6px; gap:8px}
+    .subtitle::before,.subtitle::after{display:none}
+    .skull-sub{display:block; width:34px; height:auto;
+      filter:brightness(1.12) drop-shadow(0 0 7px rgba(244,244,240,.42)) drop-shadow(0 0 13px rgba(239,44,68,.5))}
     .tagline{font-size:12px; line-height:1.45; margin:9px auto 14px; max-width:320px}
     .card{padding:15px 15px 14px}
     .card .name{font-size:27px}
@@ -147,7 +150,7 @@
       </div>
       <img class="skull" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="Genuine Undead skull">
     </header>
-    <div class="subtitle">RISE AND SHINE</div>
+    <div class="subtitle"><img class="skull-sub" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="">RISE AND SHINE</div>
     <p class="tagline">Two ways to play in the Genuine Undead world — a provably-fair NFT raffle, and a table of multiplayer games. Pick your poison.</p>
 
     <div class="hub">
