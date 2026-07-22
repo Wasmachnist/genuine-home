@@ -46,17 +46,22 @@
   /* ── hub cards ── */
   .hub{display:grid; grid-template-columns:1fr 1fr; gap:20px}
   @media(max-width:720px){
-    .wrap{padding:16px 16px 40px}
-    .hub{grid-template-columns:1fr; gap:14px}
-    header{gap:12px; margin:2px 0 2px}
-    .wordmark{gap:8px}
-    .word{width:150px; max-width:46vw}
-    .skull{width:66px; filter:drop-shadow(0 0 10px rgba(239,44,68,.40))}
-    .subtitle{font-size:11px; letter-spacing:.32em; margin-top:6px}
-    .subtitle::before,.subtitle::after{width:22px}
-    .tagline{font-size:12.5px; line-height:1.5; margin:12px auto 18px}
-    .card{padding:18px 18px 16px}
-    .card .name{font-size:32px}
+    .wrap{padding:12px 14px 30px}
+    .hub{grid-template-columns:1fr; gap:12px}
+    header{gap:10px; margin:0 0 2px}
+    .wordmark{gap:5px}
+    .word{width:116px; max-width:40vw}
+    .skull{width:50px; filter:drop-shadow(0 0 8px rgba(239,44,68,.38))}
+    .subtitle{font-size:10px; letter-spacing:.3em; margin-top:4px}
+    .subtitle::before,.subtitle::after{width:18px}
+    .tagline{font-size:12px; line-height:1.45; margin:9px auto 14px; max-width:320px}
+    .card{padding:15px 15px 14px}
+    .card .name{font-size:27px}
+    .card .kind{font-size:9px}
+    .card .blurb{font-size:12px; margin-bottom:11px}
+    .status{min-height:auto; padding:10px 11px}
+    .cta{font-size:17px; padding:8px 12px; border-radius:8px}
+    .updated{margin-top:14px}
   }
   .card{position:relative; display:flex; flex-direction:column;
     background:linear-gradient(180deg, var(--panel) 0%, var(--black) 100%);
