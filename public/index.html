@@ -97,6 +97,9 @@
   .row .meta{font-family:var(--pix); font-size:15px; color:var(--dim); white-space:nowrap}
   .card.raffle .row .meta{color:var(--purple)}
   .card.games .row .meta{color:var(--green)}
+  .row .gname{font-weight:800; color:var(--white)}
+  .card.games .row .gname{color:var(--green)}
+  .live-meta{font-family:var(--ui)!important; font-size:10px!important; letter-spacing:.14em; text-transform:uppercase; color:var(--gold)!important}
   .muted{color:var(--dim); font-size:12.5px; line-height:1.5}
   .skel{height:12px; border-radius:4px; background:linear-gradient(90deg,var(--panel2),#26232e,var(--panel2));
     background-size:200% 100%; animation:sh 1.2s infinite}
@@ -224,20 +227,20 @@
         `<div class="muted">Couldn't reach the games right now — tap through to check.</div>`;
       return;
     }
-    if (g.waiting && g.waiting.length){
-      const rows = g.waiting.slice(0,3).map(l =>
-        `<div class="row"><span class="who">${esc(l.host)}'s table</span><span class="meta">${esc(l.players)}/${esc(l.max)}</span></div>`
-      ).join('');
-      const more = g.waiting.length > 3 ? `<div class="st-sub">+ ${g.waiting.length - 3} more waiting</div>` : '';
-      const liveNote = g.live ? `<div class="st-sub">${g.live} game${g.live>1?'s':''} in progress</div>` : '';
-      el.innerHTML = badge('open', g.waiting.length > 1 ? `${g.waiting.length} OPEN TABLES` : 'OPEN TABLE') +
-        `<div class="rows">${rows}</div>${more}${liveNote}`;
-      return;
-    }
-    if (g.live){
-      el.innerHTML = badge('open','IN PROGRESS') +
-        `<div class="st-title">${g.live} game${g.live>1?'s':''} being played</div>` +
-        `<div class="st-sub">No open seats right now — start your own table.</div>`;
+    const waiting = g.waiting || [];
+    const playing = g.playing || [];
+    if (waiting.length || playing.length){
+      const wRows = waiting.map(l =>
+        `<div class="row"><span class="who"><b class="gname">${esc(l.game)}</b> · ${esc(l.host)}</span><span class="meta">${esc(l.players)}/${esc(l.max)}</span></div>`);
+      const pRows = playing.map(l =>
+        `<div class="row"><span class="who"><b class="gname">${esc(l.game)}</b> · ${esc(l.host)}</span><span class="meta live-meta">playing</span></div>`);
+      const all = [...wRows, ...pRows];
+      const rows = all.slice(0,4).join('');
+      const more = all.length > 4 ? `<div class="st-sub">+ ${all.length - 4} more</div>` : '';
+      const badgeTxt = waiting.length
+        ? (waiting.length > 1 ? `${waiting.length} OPEN TABLES` : 'OPEN TABLE')
+        : 'IN PROGRESS';
+      el.innerHTML = badge('open', badgeTxt) + `<div class="rows">${rows}</div>${more}`;
       return;
     }
     el.innerHTML = badge('idle','NO OPEN GAMES') +

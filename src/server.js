@@ -38,7 +38,7 @@ async function fetchJSON(url, ms = 4000) {
 async function buildStatus() {
   const out = {
     raffle: { ok: false, open: [], awaiting: 0, upcoming: 0 },
-    games:  { ok: false, waiting: [], live: 0 },
+    games:  { ok: false, waiting: [], playing: [], live: 0 },
   };
 
   // ── Raffle: /api/rounds/active returns open + scheduled + awaiting-draw rounds.
@@ -68,8 +68,11 @@ async function buildStatus() {
     out.games.ok = true;
     out.games.waiting = lobbies
       .filter(l => l.status === 'waiting')
-      .map(l => ({ id: l.id, host: l.host || '?', players: l.playerCount ?? 0, max: l.maxPlayers ?? 0 }));
-    out.games.live = lobbies.filter(l => l.status === 'bidding' || l.status === 'selling').length;
+      .map(l => ({ game: l.game || 'Game', host: l.host || '?', players: l.players ?? 0, max: l.max ?? 0 }));
+    out.games.playing = lobbies
+      .filter(l => l.status === 'playing')
+      .map(l => ({ game: l.game || 'Game', host: l.host || '?' }));
+    out.games.live = out.games.playing.length;
   } catch (_) { /* leave games.ok = false */ }
 
   return out;
