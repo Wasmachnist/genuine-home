@@ -48,7 +48,6 @@
   /* ── hub cards ── */
   .hub{display:grid; grid-template-columns:1fr 1fr; gap:20px}
   @media(max-width:720px){
-    .wrap{padding:12px 14px 30px}
     .hub{grid-template-columns:1fr; gap:12px}
     header{gap:10px; margin:0 0 2px}
     .wrap{padding:10px 14px 28px}
@@ -56,11 +55,9 @@
     .word{display:none}
     .wordmark-txt{display:block; font-family:var(--pix); font-size:40px; line-height:.8;
       letter-spacing:2px; color:var(--white); text-align:center}
-    .skull{display:none}
-    .subtitle{font-size:10px; letter-spacing:.3em; margin-top:6px; gap:8px}
-    .subtitle::before,.subtitle::after{display:none}
-    .skull-sub{display:block; width:38px; height:auto;
-      filter:brightness(1.1) drop-shadow(0 0 6px rgba(239,44,68,.6))}
+    .skull{display:block; width:52px}
+    .subtitle{display:none}
+    .skull-sub{display:none}
     .tagline{font-size:12px; line-height:1.45; margin:9px auto 14px; max-width:320px}
     .card{padding:15px 15px 14px}
     .card .name{font-size:27px}
