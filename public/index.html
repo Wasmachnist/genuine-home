@@ -38,6 +38,7 @@
   .skull{width:104px; height:auto; flex-shrink:0; filter:drop-shadow(0 0 16px rgba(239,44,68,.40))}
   .wordmark{display:flex; flex-direction:column; align-items:flex-start; gap:18px}
   .word{display:block; width:300px; max-width:62vw; height:auto; filter:brightness(0) invert(1)}
+  .wordmark-txt{display:none}
   .subtitle{display:flex; align-items:center; gap:12px; margin:2px auto 0;
     font-family:var(--ui); font-weight:800; letter-spacing:.42em; font-size:12px; color:var(--pink)}
   .subtitle::before,.subtitle::after{content:""; width:34px; height:1px; background:var(--pink); opacity:.6}
@@ -50,13 +51,16 @@
     .wrap{padding:12px 14px 30px}
     .hub{grid-template-columns:1fr; gap:12px}
     header{gap:10px; margin:0 0 2px}
-    .wordmark{gap:5px}
-    .word{width:116px; max-width:40vw}
+    .wrap{padding:10px 14px 28px}
+    .wordmark{gap:0; align-items:center}
+    .word{display:none}
+    .wordmark-txt{display:block; font-family:var(--pix); font-size:40px; line-height:.8;
+      letter-spacing:2px; color:var(--white); text-align:center}
     .skull{display:none}
     .subtitle{font-size:10px; letter-spacing:.3em; margin-top:6px; gap:8px}
     .subtitle::before,.subtitle::after{display:none}
-    .skull-sub{display:block; width:34px; height:auto;
-      filter:brightness(1.12) drop-shadow(0 0 7px rgba(244,244,240,.42)) drop-shadow(0 0 13px rgba(239,44,68,.5))}
+    .skull-sub{display:block; width:38px; height:auto;
+      filter:brightness(1.1) drop-shadow(0 0 6px rgba(239,44,68,.6))}
     .tagline{font-size:12px; line-height:1.45; margin:9px auto 14px; max-width:320px}
     .card{padding:15px 15px 14px}
     .card .name{font-size:27px}
@@ -147,6 +151,7 @@
       <div class="wordmark">
         <img class="word" src="https://www.genuineundead.com/images/animation/genuine2.svg" alt="Genuine">
         <img class="word" src="https://www.genuineundead.com/images/animation/undead2.svg" alt="Undead">
+        <span class="wordmark-txt">GENUINE<br>UNDEAD</span>
       </div>
       <img class="skull" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="Genuine Undead skull">
     </header>
