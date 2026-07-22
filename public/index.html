@@ -35,12 +35,9 @@
   /* ── header ── */
   header{display:flex; align-items:center; gap:20px; justify-content:center;
     text-align:center; flex-wrap:wrap; margin:14px 0 6px}
-  .skull{width:96px; height:104px; flex-shrink:0; filter:drop-shadow(0 0 14px rgba(239,44,68,.35))}
-  .wordmark{display:flex; flex-direction:column; align-items:flex-start; line-height:.8}
-  .wordmark .l1,.wordmark .l2{font-family:var(--pix); font-size:64px; letter-spacing:2px}
-  .wordmark .l2{color:var(--white);
-    text-shadow:0 0 10px color-mix(in srgb,var(--pink) 60%,transparent), 0 0 30px color-mix(in srgb,var(--pink) 35%,transparent)}
-  .tm{font-size:.42em; vertical-align:super; color:var(--dim)}
+  .skull{width:104px; height:auto; flex-shrink:0; filter:drop-shadow(0 0 16px rgba(239,44,68,.40))}
+  .wordmark{display:flex; flex-direction:column; align-items:flex-start; gap:18px}
+  .word{display:block; width:300px; max-width:62vw; height:auto}
   .subtitle{display:flex; align-items:center; gap:12px; margin:2px auto 0;
     font-family:var(--ui); font-weight:800; letter-spacing:.42em; font-size:12px; color:var(--pink)}
   .subtitle::before,.subtitle::after{content:""; width:34px; height:1px; background:var(--pink); opacity:.6}
@@ -50,8 +47,8 @@
   .hub{display:grid; grid-template-columns:1fr 1fr; gap:20px}
   @media(max-width:720px){
     .hub{grid-template-columns:1fr}
-    .wordmark .l1,.wordmark .l2{font-size:48px}
-    .skull{width:76px;height:82px}
+    .word{width:220px}
+    .skull{width:80px}
     header{gap:14px}
   }
   .card{position:relative; display:flex; flex-direction:column;
@@ -126,11 +123,11 @@
 <body>
   <div class="wrap">
     <header>
-      <svg class="skull" viewBox="0 0 12 13" aria-label="Genuine Undead skull" id="skull" shape-rendering="crispEdges"></svg>
       <div class="wordmark">
-        <span class="l1">GENUINE</span>
-        <span class="l2">UNDEAD<span class="tm">™</span></span>
+        <img class="word" src="https://www.genuineundead.com/images/animation/genuine2.svg" alt="Genuine">
+        <img class="word" src="https://www.genuineundead.com/images/animation/undead2.svg" alt="Undead">
       </div>
+      <img class="skull" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="Genuine Undead skull">
     </header>
     <div class="subtitle">RISE AND SHINE</div>
     <p class="tagline">Two ways to play in the Genuine Undead world — a provably-fair NFT raffle, and a table of multiplayer games. Pick your poison.</p>
@@ -176,35 +173,6 @@
   </footer>
 
 <script>
-  // ── pixel skull (1 = bone, 2 = red eye) ──────────────────────────
-  (function(){
-    const rows = [
-      "001111111100",
-      "011111111110",
-      "111111111111",
-      "111111111111",
-      "112211112211",
-      "112211112211",
-      "111111111111",
-      "111101101111",
-      "011111111110",
-      "001101101100",
-      "001111111100",
-      "001101101100",
-      "000101101000"
-    ];
-    const svg = document.getElementById('skull');
-    let out = '';
-    rows.forEach((row, y) => {
-      [...row].forEach((c, x) => {
-        if (c === '0') return;
-        const fill = c === '2' ? '#EF2C44' : '#F4F4F0';
-        out += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill}"/>`;
-      });
-    });
-    svg.innerHTML = out;
-  })();
-
   // ── live status ─────────────────────────────────────────────────
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
