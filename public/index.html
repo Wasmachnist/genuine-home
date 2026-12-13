@@ -15,7 +15,7 @@
     --void:#050506; --black:#0a0a0e; --panel:#131218; --panel2:#1a1820; --line:#2b2833;
     --white:#F4F4F0; --dim:#8d8a9c;
     --pink:#ff4d78; --pink-hot:#EF2C44; --purple:#8f7ff2; --gold:#ffd23f;
-    --green:#7CA340; --eye:#EF2C44;
+    --green:#7CA340; --eye:#EF2C44; --orange:#ff8a2a;
     --pix:'VT323', monospace; --ui:'Archivo','Trebuchet MS',system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -74,6 +74,20 @@
     overflow:hidden; transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease}
   .card::before{content:""; position:absolute; inset:0 0 auto 0; height:3px}
   .card.raffle::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
+  .card.shine::before{background:linear-gradient(90deg,var(--gold),var(--orange))}
+  .card.shine{grid-column:1 / -1; background:linear-gradient(160deg, color-mix(in srgb,var(--orange) 9%,var(--panel)) 0%, var(--black) 70%)}
+  .card.shine:hover{border-color:var(--orange); transform:translateY(-3px); box-shadow:0 16px 40px rgba(255,138,42,.16)}
+  .card.shine .name{color:var(--orange)}
+  .card.shine .cta{color:#1d0e02; background:var(--orange); border-color:var(--orange)}
+  .card.shine .cta:hover{background:#ffa252; box-shadow:0 0 20px color-mix(in srgb,var(--orange) 55%,transparent)}
+  .card.shine .row .meta{color:var(--gold)}
+  .shine-body{display:grid; grid-template-columns:1.1fr 1fr; gap:18px; align-items:start}
+  .shine-body .status{margin-bottom:0}
+  .feat{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; padding:0; list-style:none}
+  .feat li{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+    border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); border-radius:6px; padding:4px 8px}
+  .card.shine .cta{margin-top:18px}
+  @media(max-width:720px){ .shine-body{grid-template-columns:1fr; gap:0} .shine-body .status{margin-bottom:0} .feat li{font-size:9px} }
   .card.games::before{background:linear-gradient(90deg,var(--green),var(--gold))}
   .card.raffle:hover{border-color:var(--purple); transform:translateY(-3px);
     box-shadow:0 16px 40px rgba(143,127,242,.16)}
@@ -154,9 +168,29 @@
       <img class="skull" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="Genuine Undead skull">
     </header>
     <div class="subtitle"><img class="skull-sub" src="https://www.genuineundead.com/images/GUicon-light.svg" alt="">RISE AND SHINE</div>
-    <p class="tagline">Two ways to play in the Genuine Undead world — a provably-fair NFT raffle, and a table of multiplayer games. Pick your poison.</p>
+    <p class="tagline">Wake up in the village and work your way to Legendary. Or try your luck in the provably-fair NFT raffle, or grab a seat at the games table. Pick your poison.</p>
 
     <div class="hub">
+      <!-- RISE AND SHINE: the main game -->
+      <a class="card shine" href="https://games.playgenuine.games/rise-and-shine/">
+        <div class="head">
+          <span class="name">RISE AND SHINE</span>
+          <span class="kind">The village game</span>
+        </div>
+        <div class="shine-body">
+          <div>
+            <p class="blurb">Spend your Shine on odd jobs in the undead village, earn Bones and XP, collect traits and dress up your Undead. Classic against Cyberpunk, every week. Sign in with Discord; holders get a boost.</p>
+            <ul class="feat"><li>Daily jobs</li><li>Duels</li><li>Legions</li><li>Night Market</li></ul>
+          </div>
+          <div class="status" id="shineStatus">
+            <div class="skel" style="width:40%"></div>
+            <div class="skel" style="width:75%"></div>
+            <div class="skel" style="width:60%"></div>
+          </div>
+        </div>
+        <span class="cta">WAKE UP →</span>
+      </a>
+
       <!-- RAFFLE -->
       <a class="card raffle" href="https://raffle.playgenuine.games">
         <div class="head">
@@ -243,6 +277,26 @@
       `<div class="muted">Nothing live at the moment. A new raffle will rise soon — check back.</div>`;
   }
 
+  function renderShine(r){
+    const el = document.getElementById('shineStatus');
+    if (!r || !r.ok){
+      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
+        `<div class="muted">Couldn't reach the village right now — tap through to check.</div>`;
+      return;
+    }
+    if (!r.players){
+      el.innerHTML = badge('pending', String(r.season || 'BETA').toUpperCase()) +
+        `<div class="st-title">The village is still asleep</div><div class="st-sub">Be the first Undead to rise.</div>`;
+      return;
+    }
+    const side = s => s === 'y' ? 'Cyberpunk' : 'Classic';
+    const rows = (r.top || []).map((p, i) =>
+      `<div class="row"><span class="who">${i + 1}. ${esc(p.name)}</span><span class="meta">LV ${esc(p.lv)} · ${side(p.side)}</span></div>`).join('');
+    el.innerHTML = badge('open', `${r.players} UNDEAD · ${String(r.season || 'BETA').toUpperCase()}`) +
+      (r.today ? `<div class="st-sub">${r.today} played in the last 24 hours</div>` : '') +
+      `<div class="rows">${rows}</div>`;
+  }
+
   function renderGames(g){
     const el = document.getElementById('gamesStatus');
     if (!g || !g.ok){
@@ -275,6 +329,7 @@
     try{
       const r = await fetch('/api/status', { cache:'no-store' });
       const data = await r.json();
+      renderShine(data.shine);
       renderRaffle(data.raffle);
       renderGames(data.games);
       const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
