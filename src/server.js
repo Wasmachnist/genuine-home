@@ -39,7 +39,21 @@ async function buildStatus() {
   const out = {
     raffle: { ok: false, open: [], awaiting: 0, upcoming: 0 },
     games:  { ok: false, waiting: [], playing: [], live: 0 },
+    shine:  { ok: false, players: 0, today: 0, top: [] },
   };
+
+  // ── Rise and Shine: players this season and the top 3, from the games server.
+  try {
+    const data = await fetchJSON(`${GAMES_URL}/rise-and-shine/api/status`);
+    out.shine = {
+      ok: !!data.ok,
+      season: typeof data.season === 'string' ? data.season.slice(0, 40) : 'Beta',
+      players: Number(data.players) || 0,
+      today: Number(data.today) || 0,
+      top: (Array.isArray(data.top) ? data.top : []).slice(0, 3)
+        .map(p => ({ name: String(p.name || '?').slice(0, 32), lv: Number(p.lv) || 1, side: p.side === 'y' ? 'y' : 'c' })),
+    };
+  } catch (_) { /* leave shine.ok = false */ }
 
   // ── Raffle: /api/rounds/active returns open + scheduled + awaiting-draw rounds.
   try {
