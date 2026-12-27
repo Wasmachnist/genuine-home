@@ -138,7 +138,7 @@
 </section>
 
 <footer>
-  <div class="bye"><strong>Rise and shine.</strong><p id="woke">They're all from the collection, and mostly asleep. Wake one up.</p></div>
+  <div class="bye"><strong>Rise and shine.</strong><p id="met">They're all from the collection. Tap one to see who it is.</p></div>
   <gu-crowd aria-hidden="true"></gu-crowd>
   <div class="end"><span>Art from the Genuine Undead collection.</span><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a><a href="https://www.genuineundead.com" target="_blank" rel="noopener">genuineundead.com</a></div>
 </footer>
@@ -171,7 +171,7 @@
   const pick = $('.pick'), panel = $('#game'), scene = $('gu-scene');
   let on = GAMES[0], data = null;
 
-  pick.innerHTML = GAMES.map(g => `<button role="tab" id="t-${g.host}" data-ground="${U.hosts[g.host].ground}" aria-controls="game"><gu-face host="${g.host}" asleep></gu-face><span><b>${title(g)}</b><small></small></span></button>`).join('');
+  pick.innerHTML = GAMES.map(g => `<button role="tab" id="t-${g.host}" data-ground="${U.hosts[g.host].ground}" aria-controls="game"><gu-face host="${g.host}"></gu-face><span><b>${title(g)}</b><small></small></span></button>`).join('');
   const tabs = [...pick.children];
 
   function show(g) {
@@ -187,7 +187,7 @@
     panel.setAttribute('aria-labelledby', 't-' + g.host);
     $('.who').textContent = 'Genuine Undead #' + h.id;
     $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--deep').trim();
-    tabs.forEach((b, i) => { const me = GAMES[i] === g; b.setAttribute('aria-selected', me); b.tabIndex = me ? 0 : -1; b.firstChild.toggleAttribute('asleep', !me); });
+    tabs.forEach((b, i) => { const me = GAMES[i] === g; b.setAttribute('aria-selected', me); b.tabIndex = me ? 0 : -1; });
     state();
   }
   const choose = (g, focus) => { show(g); try { history.replaceState(null, '', '#' + g.id); } catch {} if (focus) tabs[GAMES.indexOf(g)].focus(); };
@@ -247,7 +247,7 @@
     catch { if (!data) $('#open').innerHTML = $('#village').innerHTML = '<p class="quiet">Couldn\'t load this. The games themselves may still work.</p>'; }
   }
 
-  $('gu-crowd').addEventListener('wake', e => { $('#woke').textContent = `You woke up Genuine Undead #${e.detail}.`; });
+  $('gu-crowd').addEventListener('meet', e => { $('#met').textContent = `That's Genuine Undead #${e.detail}.`; });
   show(fromHash() || GAMES[0]);
   refresh(); setInterval(refresh, 12000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

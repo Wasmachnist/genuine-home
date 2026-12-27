@@ -1,7 +1,7 @@
 /* Play Genuine: draws the Undead. Three elements that every page can use:
      <gu-face host="chess">          one portrait on its own background; add "asleep" to close the eyes
      <gu-scene host="chess">         a portrait that fills a whole area, with its background running on to the sides
-     <gu-crowd>                      everybody else, asleep until you wake them
+     <gu-crowd>                      everybody else, wide awake; now and then one of them blinks
    Who the hosts are is set in undead.js. */
 (() => {
   const U = window.UNDEAD, HERE = document.currentScript.src;
@@ -114,11 +114,11 @@
     connectedCallback() {
       if (this.c) return;
       this.c = document.createElement('canvas'); this.append(this.c);
-      this.who = [...U.crowd].sort(() => Math.random() - .5); this.up = new Map();
+      this.who = [...U.crowd].sort(() => Math.random() - .5); this.shut = new Set();
       loaded.then(() => {
         this.ro = new ResizeObserver(() => this.fit()); this.ro.observe(this);
-        this.addEventListener('pointermove', e => this.wake(e)); this.addEventListener('pointerdown', e => this.wake(e));
-        if (!CALM.matches) setInterval(() => { if (document.hidden || !this.spots) return; const s = this.spots[Math.floor(Math.random() * this.spots.length)]; this.open(s, 1500); }, 1100);
+        this.addEventListener('pointermove', e => this.meet(e)); this.addEventListener('pointerdown', e => this.meet(e));
+        if (!CALM.matches) setInterval(() => { if (document.hidden || !this.spots) return; this.blink(this.spots[Math.floor(Math.random() * this.spots.length)]); }, 700);
       }, () => {});
     }
     fit() {
@@ -131,17 +131,18 @@
     }
     draw() {
       const g = this.c.getContext('2d'), im = g.createImageData(this.w, this.h);
-      for (const s of this.spots) stamp(im.data, this.w, this.h, s.u[0], s.x, s.y, s.u[2], this.up.has(s.u[1]), s.shade);
+      for (const s of this.spots) stamp(im.data, this.w, this.h, s.u[0], s.x, s.y, s.u[2], !this.shut.has(s.u[1]), s.shade);
       g.putImageData(im, 0, 0);
     }
-    open(s, ms) {
-      const id = s.u[1]; clearTimeout(this.up.get(id)); const was = this.up.has(id);
-      this.up.set(id, setTimeout(() => { this.up.delete(id); this.draw(); }, ms)); if (!was) this.draw();
+    blink(s) {
+      const id = s.u[1]; if (this.shut.has(id)) return;
+      this.shut.add(id); this.draw(); setTimeout(() => { this.shut.delete(id); this.draw(); }, 140);
     }
-    wake(e) {
+    // point at one and it blinks back; the page hears its number
+    meet(e) {
       const r = this.getBoundingClientRect(), x = (e.clientX - r.left) / this.cell, y = (e.clientY - r.top) / this.cell;
       const s = [...this.spots].reverse().find(s => x > s.x + 5 && x < s.x + 20 && y > s.y + 3); if (!s) return;
-      this.open(s, 6000); if (this.last !== s) { this.last = s; this.dispatchEvent(new CustomEvent('wake', { detail: s.u[1] })); }
+      if (this.last === s) return; this.last = s; if (!CALM.matches) this.blink(s); this.dispatchEvent(new CustomEvent('meet', { detail: s.u[1] }));
     }
   }
 
