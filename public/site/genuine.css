@@ -1,0 +1,72 @@
+/* Play Genuine: the look that playgenuine.games, the games and the raffle share.
+   Colours are the backgrounds of the Genuine Undead collection, read from the pictures themselves. */
+@font-face{font-family:"Jersey 10";src:url(jersey-10.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Sono;src:url(sono.woff2) format("woff2");font-weight:200 800;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  --ink:#191917; --bone:#fff; --pink:#ff5277;
+  --big:"Jersey 10","VT323",ui-monospace,monospace;
+  --words:Sono,ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+  --px:4px;                       /* one pixel of the drawing, for corners and frames */
+  --side:clamp(16px,4vw,56px);
+}
+/* g0 = edge of the picture, g1 = halfway, g2 = around the head, deep = far outside the frame */
+:root,[data-ground=dawn]{--g0:#761619;--g1:#9f411a;--g2:#b6591c;--deep:#3d0c0e}
+[data-ground=swamp]{--g0:#0d6051;--g1:#107663;--g2:#12816c;--deep:#07342c}
+[data-ground=myth]{--g0:#451026;--g1:#682141;--g2:#792a52;--deep:#260915}
+[data-ground=mustard]{--g0:#8b6d10;--g1:#a48b2f;--g2:#b09a3d;--deep:#453608}
+[data-ground=mist]{--g0:#657a71;--g1:#7b998a;--g2:#85a795;--deep:#313c37}
+[data-ground=crimson]{--g0:#590e13;--g1:#782923;--g2:#8a362e;--deep:#30080b}
+[data-ground=sky]{--g0:#0e8090;--g1:#269da8;--g2:#32abb3;--deep:#08424a}
+[data-ground=ocean]{--g0:#073f53;--g1:#094e66;--g2:#0a556f;--deep:#04222d}
+[data-ground=purple]{--g0:#392737;--g1:#583c54;--g2:#674561;--deep:#20161f}
+[data-ground=bloodymary]{--g0:#792b41;--g1:#94334e;--g2:#a33a58;--deep:#3f1622}
+[data-ground=midnight]{--g0:#2c3234;--g1:#333f41;--g2:#374548;--deep:#181b1c}
+
+*,::before,::after{font-variation-settings:"MONO" 0!important}   /* the font shorthand would reset it */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--bone);font:16px/1.5 var(--words);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:var(--px) solid var(--bone);outline-offset:var(--px)}
+canvas{image-rendering:pixelated}
+gu-face,gu-scene,gu-crowd{display:block;position:relative;overflow:hidden}
+gu-face{aspect-ratio:1;background:var(--g1)}
+gu-face canvas{display:block;width:100%;height:100%}
+gu-scene{background:var(--g0)}
+gu-scene canvas,gu-crowd canvas{position:absolute;left:0;bottom:0;max-width:none}
+.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* corners with a pixel missing, like the skull */
+.cut{--c:var(--px);clip-path:polygon(
+  0 calc(2*var(--c)),var(--c) calc(2*var(--c)),var(--c) var(--c),calc(2*var(--c)) var(--c),calc(2*var(--c)) 0,
+  calc(100% - 2*var(--c)) 0,calc(100% - 2*var(--c)) var(--c),calc(100% - var(--c)) var(--c),calc(100% - var(--c)) calc(2*var(--c)),100% calc(2*var(--c)),
+  100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,
+  calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
+
+/* top of every page */
+.top{display:flex;align-items:center;gap:8px 28px;padding:14px var(--side);min-height:64px;font:26px/1 var(--big)}
+.top a{text-decoration:none}
+.top .brand{display:flex;align-items:center;gap:12px;font-size:32px;margin-right:auto;white-space:nowrap}
+.top .brand img{width:28px;height:34px;image-rendering:pixelated}
+.top nav{display:flex;gap:4px 26px;white-space:nowrap}
+.top nav a{padding:9px 0;border-block:var(--px) solid transparent}
+.top nav a:hover,.top nav [aria-current]{border-bottom-color:currentColor}
+@media(max-width:600px){.top{padding:8px var(--side);min-height:52px;gap:8px 16px;font-size:23px}.top .brand{font-size:27px;gap:10px}.top .brand img{width:22px;height:27px}.top nav{gap:4px 16px}.top .wide{display:none}}
+
+/* the one button */
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 30px 14px;border:0;cursor:pointer;
+  background:var(--bone);color:var(--ink);font:34px/1 var(--big);text-decoration:none;box-shadow:inset 0 -6px #c9c4bd}
+.play:hover{background:var(--eyes,#ffe14d);box-shadow:inset 0 -6px color-mix(in srgb,var(--eyes,#ffe14d) 72%,#000)}
+.play:active{box-shadow:inset 0 6px #0003;padding:14px 30px 8px}
+.play[aria-disabled=true]{background:var(--deep);color:#fffc;box-shadow:none;cursor:default}
+.play:focus-visible{outline:0;box-shadow:inset 0 0 0 var(--px) var(--ink),inset 0 0 0 8px var(--pink)}
+
+/* two eyes: they light up when somebody is there */
+.eyes{display:none;gap:4px;margin-right:10px;vertical-align:.08em}
+.lit .eyes{display:inline-flex}
+.eyes::before,.eyes::after{content:"";width:7px;height:7px;background:var(--eyes,#ffe14d)}
+@media(prefers-reduced-motion:no-preference){.lit .eyes::before,.lit .eyes::after{animation:blink 4.5s steps(1) infinite}}
+@keyframes blink{0%,95%,100%{opacity:1}96%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation-duration:.01ms!important}}

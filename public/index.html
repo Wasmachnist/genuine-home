@@ -4,394 +4,254 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Genuine Undead — Rise and Shine</title>
-<meta name="description" content="Genuine Undead — provably-fair NFT raffle and multiplayer games. Rise and shine.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<title>Play Genuine</title>
+<meta name="description" content="Games for the Genuine Undead: a village to wake up in, artillery with friends, a raffle you can check yourself, cards, chess and checkers.">
+<meta name="theme-color" content="#3d0c0e">
+<meta property="og:title" content="Play Genuine">
+<meta property="og:description" content="Games for the Genuine Undead. Pick one and wake somebody up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://playgenuine.games/">
+<meta property="og:image" content="https://playgenuine.games/site/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/site/skull.svg" type="image/svg+xml">
+<link rel="preload" href="/site/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/genuine.css">
 <style>
-  :root{
-    color-scheme:dark;
-    --void:#050506; --black:#0a0a0e; --panel:#131218; --panel2:#1a1820; --line:#2b2833;
-    --white:#F4F4F0; --dim:#8d8a9c;
-    --pink:#ff4d78; --pink-hot:#EF2C44; --purple:#8f7ff2; --gold:#ffd23f; --acid:#4dff84;
-    --green:#7CA340; --eye:#EF2C44; --orange:#ff8a2a;
-    --pix:'VT323', monospace; --ui:'Archivo','Trebuchet MS',system-ui,sans-serif;
+  body{background:var(--deep);transition:background .45s steps(6)}
+
+  /* ── the stage: pick a game, meet its host ── */
+  #stage{position:relative;display:grid;grid-template-rows:auto 1fr auto;min-height:100vh;min-height:100svh}
+  #stage gu-scene{position:absolute;inset:0;bottom:var(--bar);--rows:25.4;--at:.735}
+  #stage>.top,#stage>.copy{position:relative}
+  #stage{--bar:112px}
+  .copy{align-self:center;padding:0 var(--side) clamp(10px,4vh,40px);max-width:min(54vw,1060px);min-width:0}
+  .copy h2{margin:0;font:400 clamp(84px,min(12.4vw,24vh),216px)/.76 var(--big);letter-spacing:-.01em}
+  .copy h2 span{display:block}
+  .copy h2.long{font-size:clamp(72px,min(9.9vw,22vh),176px)}
+  .copy h2.one{font-size:clamp(110px,min(14.6vw,30vh),250px)}
+  .copy p{margin:clamp(14px,3.6vh,34px) 0 0;max-width:27em;font-size:clamp(18px,1.45vw,26px);text-wrap:pretty}
+  .copy .state{margin-top:clamp(6px,1.7vh,16px);font-weight:600;min-height:1.5em}
+  .copy .play{margin-top:clamp(12px,3.2vh,32px)}
+  .who{position:absolute;right:var(--side);bottom:calc(var(--bar) + 14px);font-size:14px;background:var(--ink);padding:4px 10px}
+
+  .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:var(--bar);background:var(--ink)}
+  .pick button{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;padding:0 6px 0 16px;border:0;background:none;color:inherit;font:15px/1.3 var(--words);text-align:left;cursor:pointer;position:relative}
+  .pick gu-face{width:64px;transition:transform .16s steps(3)}
+  .pick b{display:block;font:400 23px/.92 var(--big)}
+  .pick small{display:block;font-size:13px;margin-top:5px;color:#fffb}
+  .pick button:hover gu-face{transform:translateY(-6px)}
+  .pick [aria-selected=true]{background:var(--g0)}
+  .pick [aria-selected=true] gu-face,.pick [aria-selected=true]:hover gu-face{transform:none;box-shadow:0 0 0 var(--px) var(--bone)}
+  .pick button:focus-visible{outline-offset:-8px}
+  @media(max-width:1240px){.pick button{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:0 6px 0 10px}.pick gu-face{width:44px}.pick b{font-size:20px}.pick small{display:none}}
+
+  @media(min-width:901px) and (max-height:700px){#stage{--bar:88px}.pick small{display:none}}
+  /* a phone on its side */
+  @media(min-width:601px) and (max-height:500px){
+    #stage{--bar:60px}.copy p{font-size:15px;line-height:1.35}.copy .state{display:none}.play{min-height:46px;font-size:28px;padding:4px 22px 10px}
+    .pick button{grid-template-columns:36px minmax(0,1fr)}.pick gu-face{width:36px}.pick b{font-size:16px}.who{display:none}
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%}
-  body{
-    background:
-      radial-gradient(ellipse 90% 45% at 12% -10%, color-mix(in srgb,var(--pink) 12%,transparent) 0%, transparent 55%),
-      radial-gradient(ellipse 80% 50% at 100% 6%, color-mix(in srgb,var(--purple) 14%,transparent) 0%, transparent 55%),
-      radial-gradient(ellipse 100% 60% at 50% 118%, color-mix(in srgb,var(--green) 10%,transparent) 0%, transparent 60%),
-      var(--void);
-    color:var(--white); font-family:var(--ui); min-height:100vh;
-    display:flex; flex-direction:column; align-items:center;
+  @media(max-width:900px) and (min-height:501px),(max-width:600px){
+    #stage{--bar:auto;grid-template-rows:auto auto 1fr auto;min-height:0}
+    #stage gu-scene{position:relative;inset:auto;grid-row:1/3;grid-column:1;height:clamp(224px,38.6svh,420px);--rows:27.5;--at:.5}
+    .top{grid-row:1;grid-column:1;z-index:1}
+    .copy{grid-row:3;align-self:start;max-width:none;width:100%;padding:16px var(--side) 14px;background:var(--deep);transition:background .45s steps(6)}
+    .copy h2{font-size:clamp(54px,17vw,116px);line-height:.72}
+    .copy h2.long{font-size:clamp(54px,17vw,116px)}
+    .copy h2.one{font-size:clamp(82px,25.6vw,176px);line-height:.957}
+    .copy p{margin-top:14px;font-size:16px;line-height:1.4;min-height:5.6em;max-width:none}
+    .copy .state{margin-top:6px;min-height:1.4em}
+    .copy .play{margin-top:10px;width:100%;min-height:54px}
+    .who{display:none}
+    .pick{height:auto;gap:6px;padding:8px var(--side) 12px;position:sticky;bottom:0}
+    .pick button{display:block;padding:4px 0;min-height:44px}
+    .pick button>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .pick gu-face{width:100%}
+    .pick [aria-selected=true]{background:none}
   }
-  a{color:inherit;text-decoration:none}
 
-  .wrap{width:100%; max-width:940px; padding:34px 20px 48px; flex:1;
-    display:flex; flex-direction:column}
+  /* ── what is going on ── */
+  .now{padding:clamp(48px,8vw,104px) var(--side);background:var(--deep);transition:background .45s steps(6)}
+  .now>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px clamp(32px,6vw,96px);align-items:start}
+  h3{margin:0 0 22px;font:400 clamp(44px,5vw,68px)/.85 var(--big)}
+  .list{list-style:none;margin:0;padding:0}
+  .list li+li{margin-top:8px}
+  .list a,.list .row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px;background:var(--ink);text-decoration:none}
+  .list a:hover{background:var(--g0)}
+  .list img,.list gu-face{width:56px;height:56px;object-fit:cover;image-rendering:pixelated}
+  .list b{display:block;font-weight:600;overflow-wrap:anywhere}
+  .list span{font-size:14px;color:#fffc}
+  .list em{font:400 30px/1 var(--big);white-space:nowrap;padding-right:6px}
+  .quiet{margin:0;max-width:34em;font-size:17px}
+  .quiet a{text-underline-offset:.25em;text-decoration-thickness:2px}
+  .top3{list-style:none;margin:0;padding:0;counter-reset:n}
+  .top3 li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:10px 0;border-bottom:var(--px) solid var(--ink)}
+  .top3 li::before{content:counter(n);font:44px/.8 var(--big)}
+  .top3 b{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+  .top3 span{font-size:14px;color:#fffc}
+  .sum{margin:18px 0 0;font-size:15px}
+  @media(max-width:900px){.now>div{grid-template-columns:minmax(0,1fr)}}
 
-  /* ── header ── */
-  header{display:flex; align-items:center; gap:20px; justify-content:center;
-    text-align:center; flex-wrap:wrap; margin:14px 0 6px}
-  .skull{width:104px; height:auto; flex-shrink:0; filter:drop-shadow(0 0 16px rgba(239,44,68,.40))}
-  .wordmark{display:flex; flex-direction:column; align-items:flex-start; gap:18px}
-  .word{display:block; width:300px; max-width:62vw; height:auto; filter:brightness(0) invert(1)}
-  .wordmark-txt{display:block; font-family:var(--pix); font-size:68px; line-height:.82; letter-spacing:5px; text-align:left}
-  .subtitle{display:flex; align-items:center; gap:12px; margin:2px auto 0;
-    font-family:var(--ui); font-weight:800; letter-spacing:.42em; font-size:12px; color:var(--pink)}
-  .subtitle::before,.subtitle::after{content:""; width:34px; height:1px; background:var(--pink); opacity:.6}
-  .skull-sub{display:none}
-  .tagline{text-align:center; color:var(--dim); font-size:14px; margin:22px auto 30px; max-width:520px; line-height:1.55}
-
-  /* ── hub cards ── */
-  .hub{display:grid; grid-template-columns:1fr 1fr; gap:20px}
-  @media(max-width:720px){
-    .hub{grid-template-columns:1fr; gap:12px}
-    header{gap:10px; margin:0 0 2px}
-    .wrap{padding:10px 14px 28px}
-    .wordmark{gap:4px; align-items:center}
-    .word{display:block; width:130px; max-width:42vw; filter:none}
-    .wordmark-txt{font-size:34px; letter-spacing:3px; text-align:center}
-    .skull{display:block; width:52px}
-    .subtitle{display:none}
-    .skull-sub{display:none}
-    .tagline{font-size:12px; line-height:1.45; margin:9px auto 14px; max-width:320px}
-    .card{padding:15px 15px 14px}
-    .card .name{font-size:27px}
-    .card .kind{font-size:9px}
-    .card .blurb{font-size:12px; margin-bottom:11px}
-    .status{min-height:auto; padding:10px 11px}
-    .cta{font-size:17px; padding:8px 12px; border-radius:8px}
-    .updated{margin-top:14px}
-  }
-  .card{position:relative; display:flex; flex-direction:column;
-    background:linear-gradient(180deg, var(--panel) 0%, var(--black) 100%);
-    border:1px solid var(--line); border-radius:14px; padding:22px 22px 20px;
-    overflow:hidden; transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease}
-  .card::before{content:""; position:absolute; inset:0 0 auto 0; height:3px}
-  .card.raffle::before{background:linear-gradient(90deg,var(--purple),var(--pink))}
-  .card.shine::before{background:linear-gradient(90deg,var(--gold),var(--orange))}
-  .card.shine{grid-column:1 / -1; background:linear-gradient(160deg, color-mix(in srgb,var(--orange) 9%,var(--panel)) 0%, var(--black) 70%)}
-  .card.shine:hover{border-color:var(--orange); transform:translateY(-3px); box-shadow:0 16px 40px rgba(255,138,42,.16)}
-  .card.shine .name{color:var(--orange)}
-  .card.shine .cta{color:#1d0e02; background:var(--orange); border-color:var(--orange)}
-  .card.shine .cta:hover{background:#ffa252; box-shadow:0 0 20px color-mix(in srgb,var(--orange) 55%,transparent)}
-  .card.shine .row .meta{color:var(--gold)}
-  .shine-body{display:grid; grid-template-columns:1.1fr 1fr; gap:18px; align-items:start}
-  .shine-body .status{margin-bottom:0}
-  .feat{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; padding:0; list-style:none}
-  .feat li{font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
-    border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); border-radius:6px; padding:4px 8px}
-  .card.shine .cta{margin-top:18px}
-  @media(max-width:720px){ .shine-body{grid-template-columns:1fr; gap:0} .shine-body .status{margin-bottom:0} .feat li{font-size:9px} }
-  .card.damage::before{background:linear-gradient(90deg,var(--acid),var(--pink))}
-  .card.damage{grid-column:1 / -1; background:linear-gradient(160deg, color-mix(in srgb,var(--acid) 8%,var(--panel)) 0%, var(--black) 70%)}
-  .card.damage:hover{border-color:var(--acid); transform:translateY(-3px); box-shadow:0 16px 40px rgba(77,255,132,.14)}
-  .card.damage .name{color:var(--acid)}
-  .card.damage .cta{color:#04160a; background:var(--acid); border-color:var(--acid); margin-top:18px}
-  .card.damage .cta:hover{background:#85ffab; box-shadow:0 0 20px color-mix(in srgb,var(--acid) 50%,transparent)}
-  .card.damage .row .meta{color:var(--acid)}
-  .damage-body{display:grid; grid-template-columns:1.1fr 1fr; gap:18px; align-items:stretch}
-  .damage-body .status{margin-bottom:0}
-  .damage-body .art{width:100%; height:auto; aspect-ratio:11/5; object-fit:cover; border:1px solid var(--line); border-radius:10px; display:block}
-  .damage-body .side{display:flex; flex-direction:column}
-  .damage-body .side .status{flex:1}
-  @media(max-width:720px){ .damage-body{grid-template-columns:1fr; gap:12px} }
-  .card.games::before{background:linear-gradient(90deg,var(--green),var(--gold))}
-  .card.raffle:hover{border-color:var(--purple); transform:translateY(-3px);
-    box-shadow:0 16px 40px rgba(143,127,242,.16)}
-  .card.games:hover{border-color:var(--green); transform:translateY(-3px);
-    box-shadow:0 16px 40px rgba(124,163,64,.16)}
-
-  .card .head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:3px}
-  .card .name{font-family:var(--pix); font-size:38px; letter-spacing:2px}
-  .card.raffle .name{color:var(--pink)}
-  .card.games .name{color:var(--green)}
-  .card .kind{font-size:10px; letter-spacing:.28em; font-weight:800; color:var(--dim); text-transform:uppercase}
-  .card .blurb{color:var(--dim); font-size:13px; line-height:1.5; margin:0 0 16px}
-
-  /* live status block */
-  .status{background:rgba(0,0,0,.28); border:1px solid var(--line); border-radius:10px;
-    padding:13px 14px; min-height:96px; display:flex; flex-direction:column; gap:9px; margin-bottom:18px}
-  .badge{display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
-    font-family:var(--pix); font-size:17px; letter-spacing:1px; padding:2px 10px; border-radius:6px;
-    border:1px solid; line-height:1.2}
-  .badge .dot{width:8px; height:8px; border-radius:50%; box-shadow:0 0 8px currentColor; animation:pulse 1.4s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-  .badge.live{color:var(--pink); border-color:color-mix(in srgb,var(--pink) 55%,transparent);
-    background:color-mix(in srgb,var(--pink) 12%,transparent)}
-  .badge.open{color:var(--green); border-color:color-mix(in srgb,var(--green) 55%,transparent);
-    background:color-mix(in srgb,var(--green) 12%,transparent)}
-  .badge.idle{color:var(--dim); border-color:var(--line); background:transparent}
-  .badge.pending{color:var(--gold); border-color:color-mix(in srgb,var(--gold) 50%,transparent);
-    background:color-mix(in srgb,var(--gold) 10%,transparent)}
-  .badge.pending .dot,.badge.idle .dot{animation:none}
-
-  .st-title{font-weight:800; font-size:14px; line-height:1.35}
-  .st-sub{color:var(--dim); font-size:12px; line-height:1.4}
-  .rows{display:flex; flex-direction:column; gap:6px}
-  .row{display:flex; align-items:center; justify-content:space-between; gap:10px;
-    font-size:12.5px; border-top:1px dashed var(--line); padding-top:6px}
-  .row:first-child{border-top:0; padding-top:0}
-  .row .who{flex:1; min-width:0; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .row .meta{font-family:var(--pix); font-size:15px; color:var(--dim); white-space:nowrap}
-  .card.raffle .row .meta{color:var(--purple)}
-  .card.games .row .meta{color:var(--green)}
-  .row .gname{font-weight:800; color:var(--white)}
-  .card.games .row .gname{color:var(--green)}
-  .live-meta{font-family:var(--ui)!important; font-size:10px!important; letter-spacing:.14em; text-transform:uppercase; color:var(--gold)!important}
-  .row .thumb{width:38px; height:38px; border-radius:7px; object-fit:cover; border:1px solid var(--line); flex-shrink:0; background:var(--panel2)}
-  .gicon{display:inline-block; width:1.25em; text-align:center; margin-right:3px; font-size:15px}
-  .card.games .gicon{color:var(--gold)}
-  .muted{color:var(--dim); font-size:12.5px; line-height:1.5}
-  .skel{height:12px; border-radius:4px; background:linear-gradient(90deg,var(--panel2),#26232e,var(--panel2));
-    background-size:200% 100%; animation:sh 1.2s infinite}
-  @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-  .cta{margin-top:auto; display:flex; align-items:center; justify-content:center; gap:8px;
-    font-family:var(--pix); font-size:22px; letter-spacing:1px; padding:11px 16px; border-radius:9px;
-    border:1px solid; transition:all .16s ease}
-  .card.raffle .cta{color:#200a12; background:var(--pink); border-color:var(--pink)}
-  .card.raffle .cta:hover{background:#ff6d90; box-shadow:0 0 20px color-mix(in srgb,var(--pink) 55%,transparent)}
-  .card.games .cta{color:#0e1305; background:var(--green); border-color:var(--green)}
-  .card.games .cta:hover{background:#93bd4e; box-shadow:0 0 20px color-mix(in srgb,var(--green) 55%,transparent)}
-
-  /* ── footer ── */
-  footer{width:100%; max-width:940px; padding:20px; text-align:center; color:var(--dim); font-size:11.5px;
-    letter-spacing:.06em; border-top:1px solid var(--line); margin-top:10px}
-  footer .gu{color:var(--white); font-family:var(--pix); font-size:16px; letter-spacing:1px}
-  footer a{color:var(--purple)} footer a:hover{color:var(--pink)}
-  .updated{font-size:10.5px; color:var(--dim); text-align:center; margin-top:20px; letter-spacing:.14em; text-transform:uppercase}
-  .updated .live-dot{display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--green);
-    box-shadow:0 0 6px var(--green); margin-right:5px; vertical-align:middle; animation:pulse 1.6s infinite}
+  /* ── everybody else ── */
+  footer{background:var(--g0);transition:background .45s steps(6)}
+  .bye{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 48px;padding:clamp(40px,6vw,72px) var(--side) 26px}
+  .bye strong{font:400 clamp(64px,12vw,176px)/.76 var(--big)}
+  .bye p{margin:0;font-size:15px;max-width:26em;min-height:3em}
+  gu-crowd{height:clamp(160px,17vw,280px);touch-action:pan-y}
+  .end{background:var(--ink);display:flex;flex-wrap:wrap;gap:8px 28px;padding:20px var(--side);font-size:14px}
+  .end span{margin-right:auto}
+  .end a{text-underline-offset:.25em}
 </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="wordmark">
-        <span class="wordmark-txt">GENUINE<br>UNDEAD</span>
-      </div>
-      <img class="skull" src="/gu-skull.svg" alt="Genuine Undead skull">
-    </header>
-    <div class="subtitle"><img class="skull-sub" src="/gu-skull.svg" alt="">RISE AND SHINE</div>
-    <p class="tagline">Wake up in the village and work your way to Legendary. Blow your friends off the map. Or try your luck in the provably-fair NFT raffle, or grab a seat at the games table. Pick your poison.</p>
+<body data-ground="dawn">
+<h1 class="away">Play Genuine, games for the Genuine Undead</h1>
 
-    <div class="hub">
-      <!-- RISE AND SHINE: the main game -->
-      <a class="card shine" href="https://games.playgenuine.games/rise-and-shine/">
-        <div class="head">
-          <span class="name">RISE AND SHINE</span>
-          <span class="kind">The village game</span>
-        </div>
-        <div class="shine-body">
-          <div>
-            <p class="blurb">Spend your Shine on odd jobs in the undead village, earn Bones and XP, collect traits and dress up your Undead. Classic against Cyberpunk, every week. Sign in with Discord; holders get a boost.</p>
-            <ul class="feat"><li>Daily jobs</li><li>Duels</li><li>Legions</li><li>Night Market</li></ul>
-          </div>
-          <div class="status" id="shineStatus">
-            <div class="skel" style="width:40%"></div>
-            <div class="skel" style="width:75%"></div>
-            <div class="skel" style="width:60%"></div>
-          </div>
-        </div>
-        <span class="cta">WAKE UP →</span>
-      </a>
-
-      <!-- GENUINE DAMAGE -->
-      <a class="card damage" href="https://games.playgenuine.games/genuine-damage/">
-        <div class="head">
-          <span class="name">GENUINE DAMAGE</span>
-          <span class="kind">Artillery, up to 4 vs 4</span>
-        </div>
-        <div class="damage-body">
-          <img class="art" src="/genuine-damage.jpg" alt="Two undead mounts facing each other in a swamp with a giant skull" width="880" height="400" loading="lazy">
-          <div class="side">
-            <p class="blurb">Set your angle, read the wind and blow the ground away under your friends. Eight mounts, seven worlds. Play in your browser or on your phone, no account needed.</p>
-            <div class="status" id="damageStatus">
-              <div class="skel" style="width:40%"></div>
-              <div class="skel" style="width:75%"></div>
-              <div class="skel" style="width:60%"></div>
-            </div>
-          </div>
-        </div>
-        <span class="cta">TAKE AIM →</span>
-      </a>
-
-      <!-- RAFFLE -->
-      <a class="card raffle" href="https://raffle.playgenuine.games">
-        <div class="head">
-          <span class="name">RAFFLE</span>
-          <span class="kind">Last Undead Standing</span>
-        </div>
-        <p class="blurb">Provably-fair NFT lottery. Grab a ticket, follow the draw, verify it yourself.</p>
-        <div class="status" id="raffleStatus">
-          <div class="skel" style="width:40%"></div>
-          <div class="skel" style="width:75%"></div>
-          <div class="skel" style="width:60%"></div>
-        </div>
-        <span class="cta">ENTER THE RAFFLE →</span>
-      </a>
-
-      <!-- GAMES -->
-      <a class="card games" href="https://games.playgenuine.games">
-        <div class="head">
-          <span class="name">GAMES</span>
-          <span class="kind">Rise and Bid &amp; more</span>
-        </div>
-        <p class="blurb">Bid-and-sell card game, checkers and real-time chess. Grab friends and play.</p>
-        <div class="status" id="gamesStatus">
-          <div class="skel" style="width:40%"></div>
-          <div class="skel" style="width:75%"></div>
-          <div class="skel" style="width:60%"></div>
-        </div>
-        <span class="cta">PLAY A GAME →</span>
-      </a>
-    </div>
-
-    <div class="updated" id="updated">&nbsp;</div>
+<section id="stage" aria-label="Pick a game">
+  <gu-scene host="shine"></gu-scene>
+  <header class="top">
+    <a class="brand" href="/"><img src="/site/skull.svg" alt="" width="28" height="34">Play Genuine</a>
+    <nav aria-label="Site"><a class="wide" href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
+  </header>
+  <div class="copy" id="game" role="tabpanel" aria-live="polite" aria-labelledby="t-shine">
+    <h2><span>Rise and</span><span>Shine</span></h2>
+    <p>Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.</p>
+    <p class="state"></p>
+    <a class="play cut" href="https://games.playgenuine.games/rise-and-shine/">Wake up</a>
   </div>
+  <div class="who">Genuine Undead #7124</div>
+  <div class="pick" role="tablist" aria-label="Games"></div>
+</section>
+<noscript>
+  <ul>
+    <li><a href="https://games.playgenuine.games/rise-and-shine/">Rise and Shine</a></li>
+    <li><a href="https://games.playgenuine.games/genuine-damage/">Genuine Damage</a></li>
+    <li><a href="https://raffle.playgenuine.games">Last Undead Standing</a></li>
+    <li><a href="https://games.playgenuine.games/">Rise and Bid, Chess and Checkers</a></li>
+  </ul>
+</noscript>
 
-  <footer>
-    <div class="gu">GENUINE UNDEAD</div>
-    <div style="margin-top:6px">Rise and shine. &nbsp;·&nbsp; <a href="https://www.genuineundead.com" target="_blank" rel="noopener">genuineundead.com</a></div>
-  </footer>
+<section class="now" aria-label="Right now">
+  <div>
+    <div><h3>Right now</h3><div id="open"><p class="quiet">Looking around…</p></div></div>
+    <div><h3>Top of the village</h3><div id="village"><p class="quiet">Looking around…</p></div></div>
+  </div>
+</section>
 
+<footer>
+  <div class="bye"><strong>Rise and shine.</strong><p id="met">They're all from the collection. Tap one to see who it is.</p></div>
+  <gu-crowd aria-hidden="true"></gu-crowd>
+  <div class="end"><span>Art from the Genuine Undead collection.</span><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a><a href="https://www.genuineundead.com" target="_blank" rel="noopener">genuineundead.com</a></div>
+</footer>
+
+<script src="/site/undead.js"></script>
+<script src="/site/genuine.js"></script>
 <script>
-  // ── live status ─────────────────────────────────────────────────
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const GAME_ICON = { 'Rise and Bid': '♠', 'Chess': '♞', 'Checkers': '⛀' };
+{
+  const $ = s => document.querySelector(s), U = window.UNDEAD;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`;
+  const G = 'https://games.playgenuine.games', R = 'https://raffle.playgenuine.games';
 
-  function badge(cls, text){
-    const animated = cls === 'live' || cls === 'open';
-    return `<span class="badge ${cls}">${animated ? '<span class="dot"></span>' : ''}${esc(text)}</span>`;
+  // Every game on the site. "host" is a name from site/undead.js: that Undead also sets the colour.
+  const GAMES = [
+    { id: 'rise-and-shine', host: 'shine', name: ['Rise and', 'Shine'], href: G + '/rise-and-shine/', go: 'Wake up',
+      text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
+    { id: 'genuine-damage', host: 'damage', name: ['Genuine', 'Damage'], href: G + '/genuine-damage/', go: 'Take aim',
+      text: 'Set your angle, read the wind and blow the ground away under your friends. Eight mounts, seven worlds, up to 4 against 4. No account needed.' },
+    { id: 'raffle', host: 'raffle', name: ['Last Undead', 'Standing'], href: R, go: 'Enter the raffle',
+      text: 'An NFT raffle that you can check yourself. Grab a ticket, follow the draw and recalculate the winner in your own browser.' },
+    { id: 'rise-and-bid', host: 'bid', name: ['Rise and', 'Bid'], href: G + '/rise-and-bid', go: 'Take a seat', lobby: 'Rise and Bid',
+      text: 'Bid blind, sell smart. A card game for 3 to 6 players, played with cards from the collection.' },
+    { id: 'chess', host: 'chess', name: ['Chess'], href: G + '/chess', go: 'Sit down', lobby: 'Chess',
+      text: 'One against one, in real time and with a clock. Blitz, Rapid or Classic. He has been thinking about his first move since 1891.' },
+    { id: 'checkers', host: 'checkers', name: ['Checkers'], href: G + '/checkers', go: 'Set up the board', lobby: 'Checkers',
+      text: 'International draughts on a board of 10 by 10, one against one. If you can take a piece, you have to.' },
+  ];
+  const title = g => g.name.join(' ');
+  const pick = $('.pick'), panel = $('#game'), scene = $('gu-scene');
+  let on = GAMES[0], data = null;
+
+  pick.innerHTML = GAMES.map(g => `<button role="tab" id="t-${g.host}" data-ground="${U.hosts[g.host].ground}" aria-controls="game"><gu-face host="${g.host}"></gu-face><span><b>${title(g)}</b><small></small></span></button>`).join('');
+  const tabs = [...pick.children];
+
+  function show(g) {
+    on = g;
+    const h = U.hosts[g.host];
+    document.body.dataset.ground = h.ground;
+    document.body.style.setProperty('--eyes', h.eyes);
+    scene.setAttribute('host', g.host);
+    const h2 = panel.querySelector('h2'); h2.innerHTML = g.name.map(n => `<span>${n}</span>`).join('');
+    h2.className = g.name.length < 2 ? 'one' : Math.max(...g.name.map(n => n.length)) > 9 ? 'long' : '';
+    panel.querySelector('p').textContent = g.text;
+    const a = panel.querySelector('.play'); a.textContent = g.go; a.href = g.href;
+    panel.setAttribute('aria-labelledby', 't-' + g.host);
+    $('.who').textContent = 'Genuine Undead #' + h.id;
+    $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--deep').trim();
+    tabs.forEach((b, i) => { const me = GAMES[i] === g; b.setAttribute('aria-selected', me); b.tabIndex = me ? 0 : -1; });
+    state();
+  }
+  const choose = (g, focus) => { show(g); try { history.replaceState(null, '', '#' + g.id); } catch {} if (focus) tabs[GAMES.indexOf(g)].focus(); };
+  pick.addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(GAMES[tabs.indexOf(b)]); });
+  pick.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key], n = GAMES.length;
+    if (d) { e.preventDefault(); choose(GAMES[(GAMES.indexOf(on) + d + n) % n], true); }
+  });
+  const fromHash = () => GAMES.find(g => '#' + g.id === location.hash);
+  addEventListener('hashchange', () => { const g = fromHash(); if (g && g !== on) show(g); });
+
+  // on a phone you can also swipe the portrait
+  let x0 = null;
+  scene.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0, n = GAMES.length; x0 = null; if (Math.abs(d) > 40) choose(GAMES[(GAMES.indexOf(on) + (d < 0 ? 1 : -1) + n) % n]); });
+  scene.style.touchAction = 'pan-y';
+
+  // one line per game about what is happening there: [somebody is there, the text, a shorter one for the tile]
+  function live(g) {
+    if (!data) return [false, ''];
+    if (g.host === 'shine') { const s = data.shine; return !s.ok ? [false, 'The village does not answer right now.'] : s.today ? [true, `${s.today} of ${s.players} Undead were up today`, `${s.today} up today`] : [false, s.players ? `${s.players} Undead, all asleep` : 'Everybody is still asleep. Be the first.']; }
+    if (g.host === 'damage') { const d = data.damage, w = (d.rooms || []).filter(r => r.status === 'waiting').length, p = (d.rooms || []).length - w; return !d.ok ? [false, 'The battlefield does not answer right now.'] : w ? [true, many(w, 'open room')] : p ? [true, many(p, 'match', 'matches') + ' going on'] : [false, 'No open rooms. Make one, or play the computer.']; }
+    if (g.host === 'raffle') { const r = data.raffle, n = (r.open || []).length; return !r.ok ? [false, 'The raffle does not answer right now.'] : n ? [true, many(n, 'raffle') + ' open', n + ' open'] : r.awaiting ? [true, 'The draw is coming up'] : r.upcoming ? [false, 'The next raffle is planned'] : [false, 'No open raffle right now.']; }
+    const l = data.games, w = (l.waiting || []).filter(t => t.game === g.lobby).length, p = (l.playing || []).filter(t => t.game === g.lobby).length;
+    return !l.ok ? [false, 'The tables do not answer right now.'] : w ? [true, many(w, 'open table')] : p ? [true, many(p, 'game') + ' going on'] : [false, 'Nobody at the table yet.'];
+  }
+  function state() {
+    const [lit, text] = live(on), el = panel.querySelector('.state');
+    el.classList.toggle('lit', lit); el.innerHTML = text ? `<i class="eyes" aria-hidden="true"></i>${esc(text)}` : '';
+    GAMES.forEach((g, i) => { const [l, t, short] = live(g); tabs[i].querySelector('small').textContent = l ? short || t : ''; });
   }
 
-  function renderRaffle(r){
-    const el = document.getElementById('raffleStatus');
-    if (!r || !r.ok){
-      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
-        `<div class="muted">Couldn't reach the raffle right now — tap through to check.</div>`;
-      return;
-    }
-    if (r.open && r.open.length){
-      const rows = r.open.slice(0,3).map(o => {
-        const title = o.prize ? esc(o.prize) : `Raffle #${esc(o.id)}`;
-        const tix = (o.tickets != null)
-          ? (o.maxTickets ? `${o.tickets}/${o.maxTickets}` : `${o.tickets}`) + ' tickets'
-          : '';
-        const thumb = o.image ? `<img class="thumb" src="${esc(o.image)}" alt="" loading="lazy">` : '';
-        return `<div class="row">${thumb}<span class="who">${title}</span><span class="meta">${esc(tix)}</span></div>`;
-      }).join('');
-      const more = r.open.length > 3 ? `<div class="st-sub">+ ${r.open.length - 3} more open</div>` : '';
-      el.innerHTML = badge('live', r.open.length > 1 ? `${r.open.length} LIVE` : 'LIVE NOW') +
-        `<div class="rows">${rows}</div>${more}`;
-      return;
-    }
-    if (r.awaiting){
-      el.innerHTML = badge('pending','DRAW PENDING') +
-        `<div class="st-title">Winner incoming</div>` +
-        `<div class="st-sub">A raffle has closed and the draw is being revealed.</div>`;
-      return;
-    }
-    if (r.upcoming){
-      el.innerHTML = badge('pending','SCHEDULED') +
-        `<div class="st-title">New raffle scheduled</div>` +
-        `<div class="st-sub">A fresh draw is lined up — check the raffle for the start time.</div>`;
-      return;
-    }
-    el.innerHTML = badge('idle','NO OPEN RAFFLE') +
-      `<div class="muted">Nothing live at the moment. A new raffle will rise soon — check back.</div>`;
-  }
-
-  function renderShine(r){
-    const el = document.getElementById('shineStatus');
-    if (!r || !r.ok){
-      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
-        `<div class="muted">Couldn't reach the village right now — tap through to check.</div>`;
-      return;
-    }
-    if (!r.players){
-      el.innerHTML = badge('pending', String(r.season || 'BETA').toUpperCase()) +
-        `<div class="st-title">The village is still asleep</div><div class="st-sub">Be the first Undead to rise.</div>`;
-      return;
-    }
+  // everything that you can join at this moment, and the village's top three
+  const row = (href, pic, name, sub, right) => `<li><a href="${esc(href)}">${pic}<div><b>${esc(name)}</b><span>${esc(sub)}</span></div><em>${esc(right)}</em></a></li>`;
+  const face = h => `<gu-face host="${h}"></gu-face>`;
+  let shown = '';
+  function around() {
+    const { raffle, damage, games, shine } = data, out = [];
+    for (const r of raffle.open || []) out.push(row(R, /^https?:/.test(r.image || '') ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : face('raffle'), r.prize || 'Raffle #' + r.id, 'Last Undead Standing', r.tickets == null ? 'Open' : r.maxTickets ? `${r.tickets}/${r.maxTickets}` : many(r.tickets, 'ticket')));
+    for (const r of (damage.rooms || []).filter(r => r.status === 'waiting')) out.push(row(GAMES[1].href, face('damage'), r.host + ' opened a room', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), `${r.players}/${r.max}`));
+    for (const t of games.waiting || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is waiting', t.game, `${t.players}/${t.max}`)); }
+    for (const r of (damage.rooms || []).filter(r => r.status === 'playing')) out.push(row(GAMES[1].href, face('damage'), r.host + ' is playing', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), 'Playing'));
+    for (const t of games.playing || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is playing', t.game, 'Playing')); }
+    const reach = raffle.ok || damage.ok || games.ok;
+    const open = out.length ? `<ul class="list">${out.slice(0, 6).join('')}</ul>${out.length > 6 ? `<p class="sum">And ${out.length - 6} more.</p>` : ''}`
+      : `<p class="quiet">${reach ? 'All quiet, every table is free.' : 'The games do not answer right now.'} Open <a href="${GAMES[1].href}">a room in Genuine Damage</a> or <a href="${GAMES[3].href}">a table for Rise and Bid</a>, and send your friends the link.</p>`;
     const side = s => s === 'y' ? 'Cyberpunk' : 'Classic';
-    const rows = (r.top || []).map((p, i) =>
-      `<div class="row"><span class="who">${i + 1}. ${esc(p.name)}</span><span class="meta">LV ${esc(p.lv)} · ${side(p.side)}</span></div>`).join('');
-    el.innerHTML = badge('open', `${r.players} UNDEAD · ${String(r.season || 'BETA').toUpperCase()}`) +
-      (r.today ? `<div class="st-sub">${r.today} played in the last 24 hours</div>` : '') +
-      `<div class="rows">${rows}</div>`;
+    const village = !shine.ok ? '<p class="quiet">The village does not answer right now.</p>'
+      : !(shine.top || []).length ? `<p class="quiet">Nobody has made a name yet. <a href="${GAMES[0].href}">Be the first to rise.</a></p>`
+      : `<ol class="top3">${shine.top.map(p => `<li><b>${esc(p.name)}</b><span>Level ${esc(p.lv)}, ${side(p.side)}</span></li>`).join('')}</ol><p class="sum">${esc(many(shine.players, 'Undead', 'Undead'))} in ${esc(shine.season || 'Beta')}${shine.today ? `, ${esc(shine.today)} of them up today` : ''}.</p>`;
+    if (shown === open + village) return;   // nothing changed: leave the page alone
+    shown = open + village; $('#open').innerHTML = open; $('#village').innerHTML = village;
+  }
+  async function refresh() {
+    if (document.hidden && data) return;
+    try { data = await (await fetch('/api/status', { cache: 'no-store' })).json(); state(); around(); }
+    catch { if (!data) $('#open').innerHTML = $('#village').innerHTML = '<p class="quiet">Couldn\'t load this. The games themselves may still work.</p>'; }
   }
 
-  function renderDamage(d){
-    const el = document.getElementById('damageStatus');
-    if (!d || !d.ok){
-      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
-        `<div class="muted">Couldn't reach the battlefield right now — tap through to check.</div>`;
-      return;
-    }
-    const rooms = d.rooms || [], open = rooms.filter(r => r.status === 'waiting');
-    if (!rooms.length){
-      el.innerHTML = badge('idle','NO OPEN ROOMS') +
-        `<div class="muted">Create a room and send your friends the link. Or practise against the computer.</div>`;
-      return;
-    }
-    const rows = [...open, ...rooms.filter(r => r.status === 'playing')].slice(0,3).map(r =>
-      `<div class="row"><span class="who">${esc(r.host)} · ${esc(r.mode)}</span><span class="meta${r.status === 'playing' ? ' live-meta' : ''}">${r.status === 'playing' ? 'playing' : `${esc(r.players)}/${esc(r.max)}`}</span></div>`).join('');
-    const more = rooms.length > 3 ? `<div class="st-sub">+ ${rooms.length - 3} more</div>` : '';
-    el.innerHTML = badge('open', !open.length ? 'IN PROGRESS' : open.length > 1 ? `${open.length} OPEN ROOMS` : 'OPEN ROOM') + `<div class="rows">${rows}</div>${more}`;
-  }
-
-  function renderGames(g){
-    const el = document.getElementById('gamesStatus');
-    if (!g || !g.ok){
-      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
-        `<div class="muted">Couldn't reach the games right now — tap through to check.</div>`;
-      return;
-    }
-    const waiting = g.waiting || [];
-    const playing = g.playing || [];
-    if (waiting.length || playing.length){
-      const icon = g => `<span class="gicon">${GAME_ICON[g] || '●'}</span>`;
-      const wRows = waiting.map(l =>
-        `<div class="row"><span class="who">${icon(l.game)}<b class="gname">${esc(l.game)}</b> · ${esc(l.host)}</span><span class="meta">${esc(l.players)}/${esc(l.max)}</span></div>`);
-      const pRows = playing.map(l =>
-        `<div class="row"><span class="who">${icon(l.game)}<b class="gname">${esc(l.game)}</b> · ${esc(l.host)}</span><span class="meta live-meta">playing</span></div>`);
-      const all = [...wRows, ...pRows];
-      const rows = all.slice(0,4).join('');
-      const more = all.length > 4 ? `<div class="st-sub">+ ${all.length - 4} more</div>` : '';
-      const badgeTxt = waiting.length
-        ? (waiting.length > 1 ? `${waiting.length} OPEN TABLES` : 'OPEN TABLE')
-        : 'IN PROGRESS';
-      el.innerHTML = badge('open', badgeTxt) + `<div class="rows">${rows}</div>${more}`;
-      return;
-    }
-    el.innerHTML = badge('idle','NO OPEN GAMES') +
-      `<div class="muted">The lobby is quiet. Be the first to start a table and rally the crew.</div>`;
-  }
-
-  async function refresh(){
-    try{
-      const r = await fetch('/api/status', { cache:'no-store' });
-      const data = await r.json();
-      renderShine(data.shine);
-      renderDamage(data.damage);
-      renderRaffle(data.raffle);
-      renderGames(data.games);
-      const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-      document.getElementById('updated').innerHTML = `<span class="live-dot"></span>Live · updated ${t}`;
-    }catch(e){
-      document.getElementById('updated').textContent = 'Live status unavailable';
-    }
-  }
-
-  refresh();
-  setInterval(refresh, 12000);
+  $('gu-crowd').addEventListener('meet', e => { $('#met').textContent = `That's Genuine Undead #${e.detail}.`; });
+  show(fromHash() || GAMES[0]);
+  refresh(); setInterval(refresh, 12000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
 </script>
 </body>
 </html>
