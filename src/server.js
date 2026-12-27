@@ -40,6 +40,7 @@ async function buildStatus() {
     raffle: { ok: false, open: [], awaiting: 0, upcoming: 0 },
     games:  { ok: false, waiting: [], playing: [], live: 0 },
     shine:  { ok: false, players: 0, today: 0, top: [] },
+    damage: { ok: false, online: 0, rooms: [] },
   };
 
   // ── Rise and Shine: players this season and the top 3, from the games server.
@@ -54,6 +55,18 @@ async function buildStatus() {
         .map(p => ({ name: String(p.name || '?').slice(0, 32), lv: Number(p.lv) || 1, side: p.side === 'y' ? 'y' : 'c' })),
     };
   } catch (_) { /* leave shine.ok = false */ }
+
+  // ── Genuine Damage: how many people are there, and the open rooms.
+  try {
+    const data = await fetchJSON(`${GAMES_URL}/genuine-damage/api/status`);
+    out.damage = {
+      ok: !!data.ok,
+      online: Number(data.online) || 0,
+      rooms: (Array.isArray(data.rooms) ? data.rooms : []).slice(0, 20)
+        .map(r => ({ host: String(r.host || '?').slice(0, 16), mode: String(r.mode || '').slice(0, 16),
+          players: Number(r.players) || 0, max: Number(r.max) || 0, status: r.status === 'playing' ? 'playing' : 'waiting' })),
+    };
+  } catch (_) { /* leave damage.ok = false */ }
 
   // ── Raffle: /api/rounds/active returns open + scheduled + awaiting-draw rounds.
   try {
@@ -78,7 +91,8 @@ async function buildStatus() {
   // ── Games: /api/lobbies returns the live lobby list (waiting + in-progress).
   try {
     const data = await fetchJSON(`${GAMES_URL}/api/lobbies`);
-    const lobbies = Array.isArray(data.lobbies) ? data.lobbies : [];
+    // Genuine Damage has its own card
+    const lobbies = (Array.isArray(data.lobbies) ? data.lobbies : []).filter(l => l && l.game !== 'Genuine Damage');
     out.games.ok = true;
     out.games.waiting = lobbies
       .filter(l => l.status === 'waiting')

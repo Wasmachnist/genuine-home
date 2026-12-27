@@ -14,7 +14,7 @@
     color-scheme:dark;
     --void:#050506; --black:#0a0a0e; --panel:#131218; --panel2:#1a1820; --line:#2b2833;
     --white:#F4F4F0; --dim:#8d8a9c;
-    --pink:#ff4d78; --pink-hot:#EF2C44; --purple:#8f7ff2; --gold:#ffd23f;
+    --pink:#ff4d78; --pink-hot:#EF2C44; --purple:#8f7ff2; --gold:#ffd23f; --acid:#4dff84;
     --green:#7CA340; --eye:#EF2C44; --orange:#ff8a2a;
     --pix:'VT323', monospace; --ui:'Archivo','Trebuchet MS',system-ui,sans-serif;
   }
@@ -88,6 +88,19 @@
     border:1px solid color-mix(in srgb,var(--gold) 35%,transparent); border-radius:6px; padding:4px 8px}
   .card.shine .cta{margin-top:18px}
   @media(max-width:720px){ .shine-body{grid-template-columns:1fr; gap:0} .shine-body .status{margin-bottom:0} .feat li{font-size:9px} }
+  .card.damage::before{background:linear-gradient(90deg,var(--acid),var(--pink))}
+  .card.damage{grid-column:1 / -1; background:linear-gradient(160deg, color-mix(in srgb,var(--acid) 8%,var(--panel)) 0%, var(--black) 70%)}
+  .card.damage:hover{border-color:var(--acid); transform:translateY(-3px); box-shadow:0 16px 40px rgba(77,255,132,.14)}
+  .card.damage .name{color:var(--acid)}
+  .card.damage .cta{color:#04160a; background:var(--acid); border-color:var(--acid); margin-top:18px}
+  .card.damage .cta:hover{background:#85ffab; box-shadow:0 0 20px color-mix(in srgb,var(--acid) 50%,transparent)}
+  .card.damage .row .meta{color:var(--acid)}
+  .damage-body{display:grid; grid-template-columns:1.1fr 1fr; gap:18px; align-items:stretch}
+  .damage-body .status{margin-bottom:0}
+  .damage-body .art{width:100%; height:auto; aspect-ratio:11/5; object-fit:cover; border:1px solid var(--line); border-radius:10px; display:block}
+  .damage-body .side{display:flex; flex-direction:column}
+  .damage-body .side .status{flex:1}
+  @media(max-width:720px){ .damage-body{grid-template-columns:1fr; gap:12px} }
   .card.games::before{background:linear-gradient(90deg,var(--green),var(--gold))}
   .card.raffle:hover{border-color:var(--purple); transform:translateY(-3px);
     box-shadow:0 16px 40px rgba(143,127,242,.16)}
@@ -166,7 +179,7 @@
       <img class="skull" src="/gu-skull.svg" alt="Genuine Undead skull">
     </header>
     <div class="subtitle"><img class="skull-sub" src="/gu-skull.svg" alt="">RISE AND SHINE</div>
-    <p class="tagline">Wake up in the village and work your way to Legendary. Or try your luck in the provably-fair NFT raffle, or grab a seat at the games table. Pick your poison.</p>
+    <p class="tagline">Wake up in the village and work your way to Legendary. Blow your friends off the map. Or try your luck in the provably-fair NFT raffle, or grab a seat at the games table. Pick your poison.</p>
 
     <div class="hub">
       <!-- RISE AND SHINE: the main game -->
@@ -187,6 +200,26 @@
           </div>
         </div>
         <span class="cta">WAKE UP →</span>
+      </a>
+
+      <!-- GENUINE DAMAGE -->
+      <a class="card damage" href="https://games.playgenuine.games/genuine-damage/">
+        <div class="head">
+          <span class="name">GENUINE DAMAGE</span>
+          <span class="kind">Artillery, up to 4 vs 4</span>
+        </div>
+        <div class="damage-body">
+          <img class="art" src="/genuine-damage.jpg" alt="Two undead mounts facing each other in a swamp with a giant skull" width="880" height="400" loading="lazy">
+          <div class="side">
+            <p class="blurb">Set your angle, read the wind and blow the ground away under your friends. Eight mounts, seven worlds. Play in your browser or on your phone, no account needed.</p>
+            <div class="status" id="damageStatus">
+              <div class="skel" style="width:40%"></div>
+              <div class="skel" style="width:75%"></div>
+              <div class="skel" style="width:60%"></div>
+            </div>
+          </div>
+        </div>
+        <span class="cta">TAKE AIM →</span>
       </a>
 
       <!-- RAFFLE -->
@@ -295,6 +328,25 @@
       `<div class="rows">${rows}</div>`;
   }
 
+  function renderDamage(d){
+    const el = document.getElementById('damageStatus');
+    if (!d || !d.ok){
+      el.innerHTML = badge('idle','STATUS UNAVAILABLE') +
+        `<div class="muted">Couldn't reach the battlefield right now — tap through to check.</div>`;
+      return;
+    }
+    const rooms = d.rooms || [], open = rooms.filter(r => r.status === 'waiting');
+    if (!rooms.length){
+      el.innerHTML = badge('idle','NO OPEN ROOMS') +
+        `<div class="muted">Create a room and send your friends the link. Or practise against the computer.</div>`;
+      return;
+    }
+    const rows = [...open, ...rooms.filter(r => r.status === 'playing')].slice(0,3).map(r =>
+      `<div class="row"><span class="who">${esc(r.host)} · ${esc(r.mode)}</span><span class="meta${r.status === 'playing' ? ' live-meta' : ''}">${r.status === 'playing' ? 'playing' : `${esc(r.players)}/${esc(r.max)}`}</span></div>`).join('');
+    const more = rooms.length > 3 ? `<div class="st-sub">+ ${rooms.length - 3} more</div>` : '';
+    el.innerHTML = badge('open', !open.length ? 'IN PROGRESS' : open.length > 1 ? `${open.length} OPEN ROOMS` : 'OPEN ROOM') + `<div class="rows">${rows}</div>${more}`;
+  }
+
   function renderGames(g){
     const el = document.getElementById('gamesStatus');
     if (!g || !g.ok){
@@ -328,6 +380,7 @@
       const r = await fetch('/api/status', { cache:'no-store' });
       const data = await r.json();
       renderShine(data.shine);
+      renderDamage(data.damage);
       renderRaffle(data.raffle);
       renderGames(data.games);
       const t = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
