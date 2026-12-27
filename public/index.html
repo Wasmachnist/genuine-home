@@ -16,6 +16,7 @@
 <link rel="icon" href="/site/skull.svg" type="image/svg+xml">
 <link rel="preload" href="/site/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/genuine.css">
+<link rel="stylesheet" href="/site/bar.css">
 <style>
   body{background:var(--deep);transition:background .45s steps(6)}
 
@@ -99,9 +100,6 @@
   .bye strong{font:400 clamp(64px,12vw,176px)/.76 var(--big)}
   .bye p{margin:0;font-size:15px;max-width:26em;min-height:3em}
   gu-crowd{height:clamp(160px,17vw,280px);touch-action:pan-y}
-  .end{background:var(--ink);display:flex;flex-wrap:wrap;gap:8px 28px;padding:20px var(--side);font-size:14px}
-  .end span{margin-right:auto}
-  .end a{text-underline-offset:.25em}
 </style>
 </head>
 <body data-ground="dawn">
@@ -110,8 +108,8 @@
 <section id="stage" aria-label="Pick a game">
   <gu-scene host="shine"></gu-scene>
   <header class="top">
-    <a class="brand" href="/"><img src="/site/skull.svg" alt="" width="28" height="34">Play Genuine</a>
-    <nav aria-label="Site"><a class="wide" href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
+    <a class="brand" href="/" aria-label="Play Genuine"><img src="/site/skull.svg" alt="" width="28" height="34"><span>Play Genuine</span></a>
+    <nav aria-label="Site"><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
   </header>
   <div class="copy" id="game" role="tabpanel" aria-live="polite" aria-labelledby="t-shine">
     <h2><span>Rise and</span><span>Shine</span></h2>

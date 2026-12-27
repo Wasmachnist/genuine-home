@@ -1,0 +1,54 @@
+/* Play Genuine: what is the same on every page. The bar on top, who you are, the bottom line and the button to sign in.
+   A file of its own, because Genuine Damage uses this too and has its own look for all the rest. */
+/* top of every page: the skull, all games, the leaderboard, and who you are (site/me.js). Copy it as it is:
+   <header class="top">                                  or class="top bar" for a dark bar that stays on top
+     <a class="brand" href="https://playgenuine.games/" aria-label="Play Genuine"><img src="/site/skull.svg" alt="" width="28" height="34"><span>Play Genuine</span></a>
+     <nav aria-label="Site"><a href="/">All games</a><a href="/leaderboard">Leaderboard</a></nav>
+     <gu-me></gu-me>
+   </header> */
+.top{display:flex;align-items:center;gap:8px 28px;padding:14px var(--side,clamp(16px,4vw,56px));min-height:64px;font:26px/1 var(--big,"Jersey 10",ui-monospace,monospace)}
+.top a{text-decoration:none}
+.top .brand{display:flex;align-items:center;gap:12px;font-size:32px;margin-right:auto;white-space:nowrap}
+.top .brand img{width:28px;height:34px;image-rendering:pixelated}
+.top nav{display:flex;gap:4px 26px;white-space:nowrap}
+.top nav a{padding:9px 0;border-block:4px solid transparent}
+.top nav a:hover,.top nav [aria-current]{border-bottom-color:currentColor}
+.top.bar{position:sticky;top:0;z-index:30;background:var(--ink,#191917);min-height:56px;padding-block:6px}
+
+/* who you are */
+.me{position:relative;display:block;min-width:40px;min-height:40px;font:22px/1 var(--big,"Jersey 10",ui-monospace,monospace);color:var(--bone,#fff)}
+.me-more[hidden],.me [hidden]{display:none!important}
+.me-in,.me summary{display:flex;align-items:center;height:40px;border:0;border-radius:0;margin:0;min-height:0;background:#ffffff2b;color:inherit;font:inherit;letter-spacing:0;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:none;list-style:none;touch-action:manipulation}
+.me-in{padding:0 14px 4px}
+.me summary::-webkit-details-marker{display:none}
+.me-in:hover,.me summary:hover,.me [open] summary{background:var(--bone,#fff);color:var(--ink,#191917);box-shadow:none}
+.me-in:focus-visible,.me summary:focus-visible{outline:4px solid var(--bone,#fff);outline-offset:2px}
+.me summary img,.me summary i{width:40px;height:40px;flex:none;object-fit:cover;background:var(--g1,#107663);color:var(--bone,#fff);display:grid;place-items:center;font-style:normal;font-size:26px;padding-bottom:3px}.me summary img{padding:0}
+.me summary span{max-width:9em;padding:0 12px 4px;overflow:hidden;text-overflow:ellipsis}
+.me details>div{position:absolute;right:0;top:calc(100% + 6px);z-index:40;display:grid;gap:4px;width:max-content;min-width:200px;max-width:min(300px,calc(100vw - 2*var(--side,clamp(16px,4vw,56px))));padding:14px;background:var(--ink,#191917);box-shadow:0 0 0 4px var(--g2,#12816c)}
+.me p{margin:0 0 8px;font:14px/1.4 var(--words,Sono,system-ui,sans-serif)}.me p b{font-weight:700;overflow-wrap:anywhere}
+.me details a,.me details button{display:flex;align-items:center;width:100%;min-height:44px;margin:0;padding:0 14px 4px;border:0;border-radius:0;clip-path:none;background:#ffffff1f;color:var(--bone,#fff);font:24px/1 var(--big,"Jersey 10",ui-monospace,monospace);letter-spacing:0;text-align:left;text-decoration:none;justify-content:flex-start;box-shadow:none;cursor:pointer}
+.me details a:hover,.me details button:hover{background:var(--bone,#fff);color:var(--ink,#191917)}
+.me details a:focus-visible,.me details button:focus-visible{outline:4px solid var(--bone,#fff);outline-offset:-4px;box-shadow:none}
+
+@media(max-width:600px){
+  .top,.top.bar{padding:8px var(--side,clamp(16px,4vw,56px));min-height:52px;gap:8px clamp(10px,4vw,18px);font-size:23px}
+  .top.bar{padding-block:2px;min-height:50px}
+  .top .brand{font-size:27px;gap:8px}.top .brand img{width:22px;height:27px}.top nav{gap:4px clamp(10px,4vw,16px)}
+  .top:has(gu-me,.me) .brand span,.me summary span{display:none}
+}
+@media(max-width:359px){.top,.top.bar{gap:8px}.top nav{gap:8px}.top .brand span{display:none}.me-in{padding-inline:9px}}
+
+/* the bottom of every page:
+   <footer class="end"><span>Art from the Genuine Undead collection.</span><a href="/">All games</a><a href="/leaderboard">Leaderboard</a><a href="https://www.genuineundead.com" target="_blank" rel="noopener">genuineundead.com</a></footer> */
+.end{position:sticky;top:100vh;display:flex;flex-wrap:wrap;gap:8px 28px;padding:22px var(--side,clamp(16px,4vw,56px));background:var(--ink,#191917);color:var(--bone,#fff);font:14px/1.5 var(--words,Sono,system-ui,sans-serif)}
+.end span{margin-right:auto}
+.end a{color:inherit;text-underline-offset:.25em}
+@media(max-width:600px){.end span{width:100%}}
+
+/* signing in with Discord looks the same everywhere: <a class="discord-btn cut" href="/auth/discord">Sign in with Discord</a> */
+.discord-btn{display:flex;align-items:center;justify-content:center;gap:12px;max-width:400px;min-height:56px;padding:6px 20px 12px;border:0;border-radius:0;background:#5865f2;box-shadow:inset 0 -6px #3f4bd0;color:#fff;font:30px/1 var(--big,"Jersey 10",ui-monospace,monospace);letter-spacing:0;text-decoration:none;cursor:pointer}
+.discord-btn::before{content:"";flex:none;width:22px;height:16px;margin-top:4px;background:url(discord.svg) center/contain no-repeat}
+.discord-btn:hover{background:#6b77ff;color:#fff;filter:none}
+.discord-btn:active{box-shadow:inset 0 6px #0003;padding-block:12px 6px}
+.discord-btn:focus-visible{outline:0;box-shadow:inset 0 0 0 4px var(--ink,#191917),inset 0 0 0 8px var(--bone,#fff)}

@@ -119,7 +119,10 @@ app.get('/healthz', (req, res) => res.type('text').send('ok'));
 
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
-// Anything else falls back to the hub page.
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'index.html')));
+// a wrong address gets its own page, the same one as on the games and the raffle
+app.get('*', (req, res) => {
+  if (/\.\w+$/.test(req.path)) return res.status(404).type('text').send('Not found');
+  res.status(404).sendFile(path.join(__dirname, '..', 'public', 'site', '404.html'));
+});
 
 app.listen(PORT, () => console.log(`Genuine Undead home on port ${PORT}`));
