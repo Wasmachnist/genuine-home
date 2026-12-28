@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Play Genuine</title>
-<meta name="description" content="Games for the Genuine Undead: a village to wake up in, artillery with friends, tower defense, a raffle you can check yourself, cards, chess and checkers.">
-<meta name="theme-color" content="#3d0c0e">
+<meta name="description" content="Games for the Genuine Undead: tower defense, artillery with friends, a village to wake up in, a raffle you can check yourself, cards, chess and checkers.">
+<meta name="theme-color" content="#181b1c">
 <meta property="og:title" content="Play Genuine">
 <meta property="og:description" content="Games for the Genuine Undead. Pick one and wake somebody up.">
 <meta property="og:type" content="website">
@@ -103,31 +103,31 @@
 </style>
 <script src="/site/night.js"></script>
 </head>
-<body data-ground="dawn">
+<body data-ground="midnight">
 <h1 class="away">Play Genuine, games for the Genuine Undead</h1>
 
 <section id="stage" aria-label="Pick a game">
-  <gu-scene host="shine"></gu-scene>
+  <gu-scene host="grid"></gu-scene>
   <header class="top">
     <a class="brand" href="/" aria-label="Play Genuine"><img src="/site/skull.svg" alt="" width="28" height="34"><span>Play Genuine</span></a>
     <nav aria-label="Site"><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
   </header>
-  <div class="copy" id="game" role="tabpanel" aria-live="polite" aria-labelledby="t-shine">
-    <h2><span>Rise and</span><span>Shine</span></h2>
-    <p>Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.</p>
-    <p class="state"></p>
-    <a class="play cut" href="https://games.playgenuine.games/rise-and-shine/">Wake up</a>
+  <div class="copy" id="game" role="tabpanel" aria-live="polite" aria-labelledby="t-grid">
+    <h2 class="long"><span>The Living</span><span>Grid</span></h2>
+    <p>Tower defense in 3D. Rogue programs are breaking in: wall them into a maze and shoot them down before they reach the heart of the city.</p>
+    <p class="state">Created by RR</p>
+    <a class="play cut" href="https://livinggrid.vercel.app/" target="_blank" rel="noopener" aria-label="Defend the city, opens in a new tab">Defend the city</a>
   </div>
-  <div class="who">Genuine Undead #7124</div>
+  <div class="who">Genuine Undead #5801</div>
   <div class="pick" role="tablist" aria-label="Games"></div>
 </section>
 <noscript>
   <ul>
-    <li><a href="https://games.playgenuine.games/rise-and-shine/">Rise and Shine</a></li>
+    <li><a href="https://livinggrid.vercel.app/">The Living Grid</a>, created by RR</li>
     <li><a href="https://games.playgenuine.games/genuine-damage/">Genuine Damage</a></li>
+    <li><a href="https://games.playgenuine.games/rise-and-shine/">Rise and Shine</a></li>
     <li><a href="https://raffle.playgenuine.games">Last Undead Standing</a></li>
     <li><a href="https://games.playgenuine.games/">Rise and Bid, Chess and Checkers</a></li>
-    <li><a href="https://livinggrid.vercel.app/">The Living Grid</a>, created by RR</li>
   </ul>
 </noscript>
 
@@ -156,10 +156,12 @@
   // Every game on the site. "host" is a name from site/undead.js: that Undead also sets the colour.
   // "by" is for a game that somebody else made: it opens on their own site, in a new tab, with their name next to it.
   const GAMES = [
-    { id: 'rise-and-shine', host: 'shine', name: ['Rise and', 'Shine'], href: G + '/rise-and-shine/', go: 'Wake up',
-      text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
+    { id: 'the-living-grid', host: 'grid', name: ['The Living', 'Grid'], href: 'https://livinggrid.vercel.app/', go: 'Defend the city', by: 'RR',
+      text: 'Tower defense in 3D. Rogue programs are breaking in: wall them into a maze and shoot them down before they reach the heart of the city.' },
     { id: 'genuine-damage', host: 'damage', name: ['Genuine', 'Damage'], href: G + '/genuine-damage/', go: 'Take aim',
       text: 'Set your angle, read the wind and blow the ground away under your friends. Eight mounts, seven worlds, up to 4 against 4. No account needed.' },
+    { id: 'rise-and-shine', host: 'shine', name: ['Rise and', 'Shine'], href: G + '/rise-and-shine/', go: 'Wake up',
+      text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
     { id: 'raffle', host: 'raffle', name: ['Last Undead', 'Standing'], href: R, go: 'Enter the raffle',
       text: 'An NFT raffle that you can check yourself. Grab a ticket, follow the draw and recalculate the winner in your own browser.' },
     { id: 'rise-and-bid', host: 'bid', name: ['Rise and', 'Bid'], href: G + '/rise-and-bid', go: 'Take a seat', lobby: 'Rise and Bid',
@@ -168,10 +170,9 @@
       text: 'One against one, in real time and with a clock. Blitz, Rapid or Classic. He has been thinking about his first move since 1891.' },
     { id: 'checkers', host: 'checkers', name: ['Checkers'], href: G + '/checkers', go: 'Set up the board', lobby: 'Checkers',
       text: 'International draughts on a board of 10 by 10, one against one. If you can take a piece, you have to.' },
-    { id: 'the-living-grid', host: 'grid', name: ['The Living', 'Grid'], href: 'https://livinggrid.vercel.app/', go: 'Defend the city', by: 'RR',
-      text: 'Tower defense in 3D. Rogue programs are breaking in: wall them into a maze and shoot them down before they reach the heart of the city.' },
   ];
   const title = g => g.name.join(' ');
+  const link = host => GAMES.find(g => g.host === host).href;
   const pick = $('.pick'), panel = $('#game'), scene = $('gu-scene');
   let on = GAMES[0], data = null;
 
@@ -233,16 +234,16 @@
   function around() {
     const { raffle, damage, games, shine } = data, out = [];
     for (const r of raffle.open || []) out.push(row(R, /^https?:/.test(r.image || '') ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : face('raffle'), r.prize || 'Raffle #' + r.id, 'Last Undead Standing', r.tickets == null ? 'Open' : r.maxTickets ? `${r.tickets}/${r.maxTickets}` : many(r.tickets, 'ticket')));
-    for (const r of (damage.rooms || []).filter(r => r.status === 'waiting')) out.push(row(GAMES[1].href, face('damage'), r.host + ' opened a room', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), `${r.players}/${r.max}`));
+    for (const r of (damage.rooms || []).filter(r => r.status === 'waiting')) out.push(row(link('damage'), face('damage'), r.host + ' opened a room', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), `${r.players}/${r.max}`));
     for (const t of games.waiting || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is waiting', t.game, `${t.players}/${t.max}`)); }
-    for (const r of (damage.rooms || []).filter(r => r.status === 'playing')) out.push(row(GAMES[1].href, face('damage'), r.host + ' is playing', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), 'Playing'));
+    for (const r of (damage.rooms || []).filter(r => r.status === 'playing')) out.push(row(link('damage'), face('damage'), r.host + ' is playing', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), 'Playing'));
     for (const t of games.playing || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is playing', t.game, 'Playing')); }
     const reach = raffle.ok || damage.ok || games.ok;
     const open = out.length ? `<ul class="list">${out.slice(0, 6).join('')}</ul>${out.length > 6 ? `<p class="sum">And ${out.length - 6} more.</p>` : ''}`
-      : `<p class="quiet">${reach ? 'All quiet, every table is free.' : 'The games do not answer right now.'} Open <a href="${GAMES[1].href}">a room in Genuine Damage</a> or <a href="${GAMES[3].href}">a table for Rise and Bid</a>, and send your friends the link.</p>`;
+      : `<p class="quiet">${reach ? 'All quiet, every table is free.' : 'The games do not answer right now.'} Open <a href="${link('damage')}">a room in Genuine Damage</a> or <a href="${link('bid')}">a table for Rise and Bid</a>, and send your friends the link.</p>`;
     const side = s => s === 'y' ? 'Cyberpunk' : 'Classic';
     const village = !shine.ok ? '<p class="quiet">The village does not answer right now.</p>'
-      : !(shine.top || []).length ? `<p class="quiet">Nobody has made a name yet. <a href="${GAMES[0].href}">Be the first to rise.</a></p>`
+      : !(shine.top || []).length ? `<p class="quiet">Nobody has made a name yet. <a href="${link('shine')}">Be the first to rise.</a></p>`
       : `<ol class="top3">${shine.top.map(p => `<li><b>${esc(p.name)}</b><span>Level ${esc(p.lv)}, ${side(p.side)}</span></li>`).join('')}</ol><p class="sum">${esc(many(shine.players, 'Undead', 'Undead'))} in ${esc(shine.season || 'Beta')}${shine.today ? `, ${esc(shine.today)} of them up today` : ''}. <a href="${G}/leaderboard">All leaderboards</a></p>`;
     if (shown === open + village) return;   // nothing changed: leave the page alone
     shown = open + village; $('#open').innerHTML = open; $('#village').innerHTML = village;

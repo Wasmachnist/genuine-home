@@ -124,7 +124,7 @@
   const own = document.createElement('style');
   own.textContent = `
     *,*::before,*::after{filter:var(--inv,none)}
-    @container style(--in:1){*,*::before,*::after{--inv: !important}img,video,canvas,${DRAWN},.emoji{filter:invert(1)}}
+    @container style(--in:1){*,*::before,*::after{--inv: !important}img,video,canvas,${DRAWN},.emoji{filter:invert(1)}svg canvas{filter:none}}
     .sam body{isolation:isolate}
     .sam body>canvas.ground{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none}
     .sam .board{position:relative;isolation:isolate}
