@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3f1622">
+<title>Wrong grave, Play Genuine</title>
+<link rel="icon" href="/site/skull.svg" type="image/svg+xml">
+<link rel="preload" href="/site/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/genuine.css">
+<link rel="stylesheet" href="/site/bar.css">
+<style>
+  body{background:var(--deep);min-height:100vh}
+  .lost{position:relative;display:grid;grid-template-rows:auto 1fr;min-height:calc(100vh - 66px);min-height:calc(100svh - 66px)}
+  .lost gu-scene{position:absolute;inset:0;--rows:25.4;--at:.74}
+  .lost>*:not(gu-scene){position:relative}
+  .lost main{align-self:center;padding:24px var(--side) 40px;max-width:min(54vw,900px)}
+  h1{margin:0;font:400 clamp(84px,min(12.4vw,26vh),216px)/.76 var(--big)}
+  h1 span{display:block}
+  p{margin:clamp(16px,3.4vh,34px) 0;max-width:24em;font-size:clamp(18px,1.45vw,24px);text-wrap:pretty}
+  @media(max-width:900px) and (min-height:501px),(max-width:600px){
+    .lost{grid-template-rows:auto auto 1fr;min-height:calc(100svh - 98px)}
+    .lost gu-scene{position:relative;inset:auto;grid-row:1/3;grid-column:1;height:clamp(224px,44svh,460px);--rows:27.5;--at:.5}
+    .lost .top{grid-row:1;grid-column:1;align-self:start;z-index:1}
+    .lost main{grid-row:3;align-self:start;max-width:none;padding-top:20px}
+    h1{font-size:clamp(54px,20vw,130px)}
+    .play{width:100%}
+  }
+</style>
+</head>
+<body data-ground="bloodymary">
+<div class="lost">
+  <gu-scene host="lost"></gu-scene>
+  <header class="top">
+    <a class="brand" href="https://playgenuine.games/" aria-label="Play Genuine"><img src="/site/skull.svg" alt="" width="28" height="34"><span>Play Genuine</span></a>
+    <nav aria-label="Site"><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
+  </header>
+  <main>
+    <h1><span>Wrong</span><span>grave</span></h1>
+    <p>We already dug here. There is nothing at this address.</p>
+    <a class="play cut" href="https://games.playgenuine.games/">See all games</a>
+  </main>
+</div>
+<footer class="end"><span>Art from the Genuine Undead collection.</span><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a><a href="https://www.genuineundead.com" target="_blank" rel="noopener">genuineundead.com</a></footer>
+<script src="/site/undead.js"></script>
+<script src="/site/genuine.js"></script>
+</body>
+</html>

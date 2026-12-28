@@ -45,15 +45,7 @@ gu-scene canvas,gu-crowd canvas{position:absolute;left:0;bottom:0;max-width:none
   100% calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - 2*var(--c)),calc(100% - var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) calc(100% - var(--c)),calc(100% - 2*var(--c)) 100%,
   calc(2*var(--c)) 100%,calc(2*var(--c)) calc(100% - var(--c)),var(--c) calc(100% - var(--c)),var(--c) calc(100% - 2*var(--c)),0 calc(100% - 2*var(--c)))}
 
-/* top of every page */
-.top{display:flex;align-items:center;gap:8px 28px;padding:14px var(--side);min-height:64px;font:26px/1 var(--big)}
-.top a{text-decoration:none}
-.top .brand{display:flex;align-items:center;gap:12px;font-size:32px;margin-right:auto;white-space:nowrap}
-.top .brand img{width:28px;height:34px;image-rendering:pixelated}
-.top nav{display:flex;gap:4px 26px;white-space:nowrap}
-.top nav a{padding:9px 0;border-block:var(--px) solid transparent}
-.top nav a:hover,.top nav [aria-current]{border-bottom-color:currentColor}
-@media(max-width:600px){.top{padding:8px var(--side);min-height:52px;gap:8px 16px;font-size:23px}.top .brand{font-size:27px;gap:10px}.top .brand img{width:22px;height:27px}.top nav{gap:4px 16px}.top .wide{display:none}}
+/* the bar on top, your account, the bottom line and the Discord button are in bar.css */
 
 /* the one button */
 .play{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 30px 14px;border:0;cursor:pointer;

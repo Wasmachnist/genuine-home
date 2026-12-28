@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Play Genuine</title>
-<meta name="description" content="Games for the Genuine Undead: a village to wake up in, artillery with friends, a raffle you can check yourself, cards, chess and checkers.">
+<meta name="description" content="Games for the Genuine Undead: a village to wake up in, artillery with friends, tower defense, a raffle you can check yourself, cards, chess and checkers.">
 <meta name="theme-color" content="#3d0c0e">
 <meta property="og:title" content="Play Genuine">
 <meta property="og:description" content="Games for the Genuine Undead. Pick one and wake somebody up.">
@@ -16,6 +16,7 @@
 <link rel="icon" href="/site/skull.svg" type="image/svg+xml">
 <link rel="preload" href="/site/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/genuine.css">
+<link rel="stylesheet" href="/site/bar.css">
 <style>
   body{background:var(--deep);transition:background .45s steps(6)}
 
@@ -29,12 +30,12 @@
   .copy h2 span{display:block}
   .copy h2.long{font-size:clamp(72px,min(9.9vw,22vh),176px)}
   .copy h2.one{font-size:clamp(110px,min(14.6vw,30vh),250px)}
-  .copy p{margin:clamp(14px,3.6vh,34px) 0 0;max-width:27em;font-size:clamp(18px,1.45vw,26px);text-wrap:pretty}
+  .copy p{margin:clamp(14px,3.6vh,34px) 0 0;max-width:min(27em,41vw);font-size:clamp(18px,1.45vw,26px);text-wrap:pretty}
   .copy .state{margin-top:clamp(6px,1.7vh,16px);font-weight:600;min-height:1.5em}
   .copy .play{margin-top:clamp(12px,3.2vh,32px)}
   .who{position:absolute;right:var(--side);bottom:calc(var(--bar) + 14px);font-size:14px;background:var(--ink);padding:4px 10px}
 
-  .pick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:var(--bar);background:var(--ink)}
+  .pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:var(--bar);background:var(--ink)}
   .pick button{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;padding:0 6px 0 16px;border:0;background:none;color:inherit;font:15px/1.3 var(--words);text-align:left;cursor:pointer;position:relative}
   .pick gu-face{width:64px;transition:transform .16s steps(3)}
   .pick b{display:block;font:400 23px/.92 var(--big)}
@@ -43,12 +44,13 @@
   .pick [aria-selected=true]{background:var(--g0)}
   .pick [aria-selected=true] gu-face,.pick [aria-selected=true]:hover gu-face{transform:none;box-shadow:0 0 0 var(--px) var(--bone)}
   .pick button:focus-visible{outline-offset:-8px}
-  @media(max-width:1240px){.pick button{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:0 6px 0 10px}.pick gu-face{width:44px}.pick b{font-size:20px}.pick small{display:none}}
+  @media(max-width:1440px){.pick button{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:0 6px 0 10px}.pick gu-face{width:44px}.pick b{font-size:20px}.pick small{display:none}}
+  @media(max-width:1040px){.pick button{gap:7px;padding:0 3px 0 7px}.pick b{font-size:18px}}
 
   @media(min-width:901px) and (max-height:700px){#stage{--bar:88px}.pick small{display:none}}
   /* a phone on its side */
   @media(min-width:601px) and (max-height:500px){
-    #stage{--bar:60px}.copy p{font-size:15px;line-height:1.35}.copy .state{display:none}.play{min-height:46px;font-size:28px;padding:4px 22px 10px}
+    #stage{--bar:60px}.copy h2,.copy h2.long{font-size:68px}.copy p{font-size:15px;line-height:1.35;margin-top:12px;max-width:46vw}.copy .state{margin-top:4px}.copy .state:not(.by){display:none}.play{min-height:46px;font-size:28px;padding:4px 22px 10px}
     .pick button{grid-template-columns:36px minmax(0,1fr)}.pick gu-face{width:36px}.pick b{font-size:16px}.who{display:none}
   }
   @media(max-width:900px) and (min-height:501px),(max-width:600px){
@@ -89,7 +91,7 @@
   .top3 li::before{content:counter(n);font:44px/.8 var(--big)}
   .top3 b{font-weight:600;font-size:18px;overflow-wrap:anywhere}
   .top3 span{font-size:14px;color:#fffc}
-  .sum{margin:18px 0 0;font-size:15px}
+  .sum{margin:18px 0 0;font-size:15px}.sum a{text-underline-offset:.25em;white-space:nowrap}
   @media(max-width:900px){.now>div{grid-template-columns:minmax(0,1fr)}}
 
   /* ── everybody else ── */
@@ -98,9 +100,6 @@
   .bye strong{font:400 clamp(64px,12vw,176px)/.76 var(--big)}
   .bye p{margin:0;font-size:15px;max-width:26em;min-height:3em}
   gu-crowd{height:clamp(160px,17vw,280px);touch-action:pan-y}
-  .end{background:var(--ink);display:flex;flex-wrap:wrap;gap:8px 28px;padding:20px var(--side);font-size:14px}
-  .end span{margin-right:auto}
-  .end a{text-underline-offset:.25em}
 </style>
 </head>
 <body data-ground="dawn">
@@ -109,8 +108,8 @@
 <section id="stage" aria-label="Pick a game">
   <gu-scene host="shine"></gu-scene>
   <header class="top">
-    <a class="brand" href="/"><img src="/site/skull.svg" alt="" width="28" height="34">Play Genuine</a>
-    <nav aria-label="Site"><a class="wide" href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
+    <a class="brand" href="/" aria-label="Play Genuine"><img src="/site/skull.svg" alt="" width="28" height="34"><span>Play Genuine</span></a>
+    <nav aria-label="Site"><a href="https://games.playgenuine.games/">All games</a><a href="https://games.playgenuine.games/leaderboard">Leaderboard</a></nav>
   </header>
   <div class="copy" id="game" role="tabpanel" aria-live="polite" aria-labelledby="t-shine">
     <h2><span>Rise and</span><span>Shine</span></h2>
@@ -127,6 +126,7 @@
     <li><a href="https://games.playgenuine.games/genuine-damage/">Genuine Damage</a></li>
     <li><a href="https://raffle.playgenuine.games">Last Undead Standing</a></li>
     <li><a href="https://games.playgenuine.games/">Rise and Bid, Chess and Checkers</a></li>
+    <li><a href="https://livinggrid.vercel.app/">The Living Grid</a>, created by RR</li>
   </ul>
 </noscript>
 
@@ -153,6 +153,7 @@
   const G = 'https://games.playgenuine.games', R = 'https://raffle.playgenuine.games';
 
   // Every game on the site. "host" is a name from site/undead.js: that Undead also sets the colour.
+  // "by" is for a game that somebody else made: it opens on their own site, in a new tab, with their name next to it.
   const GAMES = [
     { id: 'rise-and-shine', host: 'shine', name: ['Rise and', 'Shine'], href: G + '/rise-and-shine/', go: 'Wake up',
       text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
@@ -166,6 +167,8 @@
       text: 'One against one, in real time and with a clock. Blitz, Rapid or Classic. He has been thinking about his first move since 1891.' },
     { id: 'checkers', host: 'checkers', name: ['Checkers'], href: G + '/checkers', go: 'Set up the board', lobby: 'Checkers',
       text: 'International draughts on a board of 10 by 10, one against one. If you can take a piece, you have to.' },
+    { id: 'the-living-grid', host: 'grid', name: ['The Living', 'Grid'], href: 'https://livinggrid.vercel.app/', go: 'Defend the city', by: 'RR',
+      text: 'Tower defense in 3D. Rogue programs are breaking in: wall them into a maze and shoot them down before they reach the heart of the city.' },
   ];
   const title = g => g.name.join(' ');
   const pick = $('.pick'), panel = $('#game'), scene = $('gu-scene');
@@ -184,6 +187,7 @@
     h2.className = g.name.length < 2 ? 'one' : Math.max(...g.name.map(n => n.length)) > 9 ? 'long' : '';
     panel.querySelector('p').textContent = g.text;
     const a = panel.querySelector('.play'); a.textContent = g.go; a.href = g.href;
+    if (g.by) { a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', g.go + ', opens in a new tab'); } else for (const k of ['target', 'rel', 'aria-label']) a.removeAttribute(k);
     panel.setAttribute('aria-labelledby', 't-' + g.host);
     $('.who').textContent = 'Genuine Undead #' + h.id;
     $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--deep').trim();
@@ -207,6 +211,7 @@
 
   // one line per game about what is happening there: [somebody is there, the text, a shorter one for the tile]
   function live(g) {
+    if (g.by) return [false, 'Created by ' + g.by];
     if (!data) return [false, ''];
     if (g.host === 'shine') { const s = data.shine; return !s.ok ? [false, 'The village does not answer right now.'] : s.today ? [true, `${s.today} of ${s.players} Undead were up today`, `${s.today} up today`] : [false, s.players ? `${s.players} Undead, all asleep` : 'Everybody is still asleep. Be the first.']; }
     if (g.host === 'damage') { const d = data.damage, w = (d.rooms || []).filter(r => r.status === 'waiting').length, p = (d.rooms || []).length - w; return !d.ok ? [false, 'The battlefield does not answer right now.'] : w ? [true, many(w, 'open room')] : p ? [true, many(p, 'match', 'matches') + ' going on'] : [false, 'No open rooms. Make one, or play the computer.']; }
@@ -216,8 +221,8 @@
   }
   function state() {
     const [lit, text] = live(on), el = panel.querySelector('.state');
-    el.classList.toggle('lit', lit); el.innerHTML = text ? `<i class="eyes" aria-hidden="true"></i>${esc(text)}` : '';
-    GAMES.forEach((g, i) => { const [l, t, short] = live(g); tabs[i].querySelector('small').textContent = l ? short || t : ''; });
+    el.classList.toggle('lit', lit); el.classList.toggle('by', !!on.by); el.innerHTML = text ? `<i class="eyes" aria-hidden="true"></i>${esc(text)}` : '';
+    GAMES.forEach((g, i) => { const [l, t, short] = live(g); tabs[i].querySelector('small').textContent = g.by ? 'By ' + g.by : l ? short || t : ''; });
   }
 
   // everything that you can join at this moment, and the village's top three
@@ -237,7 +242,7 @@
     const side = s => s === 'y' ? 'Cyberpunk' : 'Classic';
     const village = !shine.ok ? '<p class="quiet">The village does not answer right now.</p>'
       : !(shine.top || []).length ? `<p class="quiet">Nobody has made a name yet. <a href="${GAMES[0].href}">Be the first to rise.</a></p>`
-      : `<ol class="top3">${shine.top.map(p => `<li><b>${esc(p.name)}</b><span>Level ${esc(p.lv)}, ${side(p.side)}</span></li>`).join('')}</ol><p class="sum">${esc(many(shine.players, 'Undead', 'Undead'))} in ${esc(shine.season || 'Beta')}${shine.today ? `, ${esc(shine.today)} of them up today` : ''}.</p>`;
+      : `<ol class="top3">${shine.top.map(p => `<li><b>${esc(p.name)}</b><span>Level ${esc(p.lv)}, ${side(p.side)}</span></li>`).join('')}</ol><p class="sum">${esc(many(shine.players, 'Undead', 'Undead'))} in ${esc(shine.season || 'Beta')}${shine.today ? `, ${esc(shine.today)} of them up today` : ''}. <a href="${G}/leaderboard">All leaderboards</a></p>`;
     if (shown === open + village) return;   // nothing changed: leave the page alone
     shown = open + village; $('#open').innerHTML = open; $('#village').innerHTML = village;
   }
