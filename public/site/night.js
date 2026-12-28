@@ -6,7 +6,7 @@
      buttons                     become dark grey
      borders, outlines, shadows  white becomes dark grey
      text                        very light text stays, but in a link it turns grey; everything else is turned around, so black becomes white
-     drawings and icons (svg)    all colours move to the middle, so black and white both become grey
+     drawings and icons (svg)    all colours move to the middle, so black and white both become grey, also when you put them on a canvas
      canvas                      left alone
      small pictures that repeat as a background: about half as bright, but the colour stays right
      filters                     are skipped, so turning a colour around does not work
@@ -25,7 +25,7 @@
   const root = document.documentElement;
   root.classList.add('sam');
 
-  const LOGO = 'img[src$=".svg"]';
+  const LOGO = 'img[src$="/skull.svg"]';
   const DRAWN = 'svg[shape-rendering],svg[data-canvas]';   // drawings that go on a canvas once; icons in the colour of the text: see icons()
 
   /* ---------- colours ---------- */
@@ -124,6 +124,7 @@
   const own = document.createElement('style');
   own.textContent = `
     .sam .skin-at{position:relative}.sam .skinned{isolation:isolate}.sam .skinned>.skin{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;z-index:1;border-radius:inherit;pointer-events:none;image-rendering:auto}.sam .skin-up{z-index:2}
+    .sam .skin-words{-webkit-text-fill-color:transparent}.sam .skin-own:not(.skin-words){-webkit-text-fill-color:currentcolor}
     .sam svg.inked>:not(foreignObject){visibility:hidden}
     .sam body{isolation:isolate}
     .sam body>canvas.ground{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none}
@@ -219,9 +220,21 @@
     const b = getComputedStyle(el, '::before'); if (b.position !== 'absolute' || b.content === 'none' || px(b.left) || px(b.top) || Math.abs(px(b.width) - el.clientWidth) > 1 || Math.abs(px(b.height) - el.clientHeight) > 1) return [null, s];
     const d = coat(b); return ok(d) ? [d, b] : [null, s];
   };
+  // how far the line under the letters is below the top of their box: measured on the page, because the canvas rounds it differently
+  const rises = new Map();
+  function rise(f, g) {
+    const key = `${f.fontStyle} ${f.fontWeight} ${f.fontSize} ${f.fontFamily}`; if (rises.has(key)) return rises.get(key);
+    const box = document.createElement('span'), foot = document.createElement('span'), r = document.createRange(); box.className = 'skin'; box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'all:initial;position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap;line-height:normal'; box.style.font = key; box.style.lineHeight = 'normal'; foot.style.cssText = 'display:inline-block;width:0;height:0'; box.append('x', foot);
+    document.body.append(box); r.selectNodeContents(box.firstChild); const up = foot.getBoundingClientRect().bottom - r.getBoundingClientRect().top; box.remove();
+    const v = up > 0 ? up : g.measureText('x').fontBoundingBoxAscent; if (document.fonts.status === 'loaded') rises.set(key, v); return v;
+  }
   function face(el, s, bg, plate = s) {             // bg: the colour of a light area; null: only the words
     const box = el.getBoundingClientRect(), k = devicePixelRatio || 1, W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
     const scale = box.width / el.offsetWidth || 1, bl = px(s.borderLeftWidth), bt = px(s.borderTopWidth), r = document.createRange();
+    // as many pixels as the element really covers on the screen, so nothing gets stretched and the letters stay sharp
+    const flat = Math.abs(scale - 1) < .01, x0 = box.left + bl, y0 = box.top + bt, x1 = box.right - px(s.borderRightWidth), y1 = box.bottom - px(s.borderBottomWidth), bars = el.offsetWidth - bl - px(s.borderRightWidth) - W > 1 || el.offsetHeight - bt - px(s.borderBottomWidth) - H > 1;
+    const sharp = flat && !bars, w = sharp ? Math.round(x1 * k) - Math.round(x0 * k) : Math.round(W * k), h = sharp ? Math.round(y1 * k) - Math.round(y0 * k) : Math.round(H * k), dx = sharp ? x0 - Math.round(x0 * k) / k : 0; if (!w || !h) return;
     const at = b => [(b.left - box.left) / scale - bl, (b.top - box.top) / scale - bt, b.width / scale, b.height / scale];
     const marks = [], up = [];
     (function go(e, f, back, alpha, line) {
@@ -230,7 +243,7 @@
         if (n.nodeType === 3) { if (n.data.trim() && f.visibility !== 'hidden') { r.selectNodeContents(n); const b = [...r.getClientRects()].filter(x => x.width); if (b.length) marks.push({ n, f, back, alpha, line, b: b.map(at), clip: f.overflowX !== 'visible' && e !== el ? at(e.getBoundingClientRect()) : null }); } continue; }
         if (n.nodeType !== 1 || n.classList.contains('skin')) continue;
         const g = getComputedStyle(n); if (g.display === 'none') continue;
-        if (!bg) { if (/^inline$|^contents$/.test(g.display)) go(n, g, back, alpha * g.opacity, line); continue; }
+        if (!bg) { if (/^inline$|^contents$/.test(g.display)) go(n, g, back, alpha * g.opacity, line); else put(n, 'skin-own'); continue; }
         if (PICTURE.test(n.tagName) || /gradient|url\((?!"data:image\/png)/.test(g.backgroundImage)) { up.push([n, g.position === 'static']); continue; }
         const c = coat(g), own = c && c[3] ? over(c, back) : back;
         if (own !== back || ['Top', 'Right', 'Bottom', 'Left'].some(x => px(g[`border${x}Width`]))) marks.push({ e: n, f: g, c, alpha: alpha * g.opacity, b: [at(n.getBoundingClientRect())] });
@@ -238,15 +251,15 @@
       }
     })(el, s, bg, 1, null);
     for (const [n, still] of up) { put(n, 'skin-up'); if (still) put(n, 'skin-at'); }
-    const sum = [W, H, k, bg, plate.boxShadow, plate.clipPath, s.color, document.fonts.status, ...marks.map(m => [m.n?.data, m.f.color, m.f.font, m.f.boxShadow, m.c, m.alpha, m.b.flat().map(v => Math.round(v * 4)), !!m.line])].join('|');
+    const sum = [w, h, k, bg, plate.boxShadow, plate.clipPath, s.color, document.fonts.status, ...marks.map(m => [m.n?.data, m.f.color, m.f.font, m.f.boxShadow, m.c, m.alpha, m.b.flat().map(v => Math.round(v * 4)), !!m.line])].join('|');
     let c = el.querySelector(':scope>canvas.skin'); if (c && drawn.get(c) === sum) return;
     if (!c) { c = document.createElement('canvas'); c.className = 'skin'; c.setAttribute('aria-hidden', 'true'); el.append(c); }
-    put(el, 'skinned'); if (s.position === 'static') put(el, 'skin-at'); drawn.set(c, sum);
-    c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.scale(k, k);
+    put(el, 'skinned'); if (bg) el.classList.remove('skin-words'); else put(el, 'skin-words'); if (s.position === 'static') put(el, 'skin-at'); drawn.set(c, sum);
+    c.width = w; c.height = h; const g = c.getContext('2d'); g.scale(k, k);
     const inner = (list, x0, y0, w, h) => { for (const { c: colour, n: [x, y, , spread = 0], inside } of shadows(list).reverse()) {
       if (!inside || !colour) continue; const p = new Path2D(); p.rect(x0, y0, w, h); p.rect(x0 + spread + x, y0 + spread + y, Math.max(0, w - 2 * spread), Math.max(0, h - 2 * spread)); g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = css(colour); g.fill(p, 'evenodd'); g.restore();
     } };
-    if (bg) { g.fillStyle = css(bg); g.fillRect(0, 0, W, H); } inner(plate.boxShadow, 0, 0, W, H); c.style.clipPath = plate === s || plate.clipPath === 'none' ? '' : plate.clipPath;
+    if (bg) { g.fillStyle = css(bg); g.fillRect(0, 0, w / k, h / k); } inner(plate.boxShadow, 0, 0, w / k, h / k); g.translate(dx, 0); c.style.clipPath = plate === s || plate.clipPath === 'none' ? '' : plate.clipPath;
     for (const m of marks) {
       g.globalAlpha = m.alpha; const f = m.f;
       if (m.e) {
@@ -256,13 +269,15 @@
       }
       const colour = read(f.color); if (!colour) continue; const ink = css(fit(colour, m.back)), t = m.n, lines = [];
       g.font = `${f.fontStyle} ${f.fontWeight} ${f.fontSize} ${f.fontFamily}`; g.letterSpacing = f.letterSpacing === 'normal' ? '0px' : f.letterSpacing; g.fillStyle = ink;
-      const rise = g.measureText('x').fontBoundingBoxAscent;
+      const down = rise(f, g);
       for (let i = 0; i < t.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getClientRects()[0]; if (!b || !b.width) continue; const l = lines[lines.length - 1]; if (l && Math.abs(l.top - b.top) < 3) { l.text += t.data[i]; l.right = b.right; } else lines.push({ top: b.top, left: b.left, right: b.right, text: t.data[i] }); }
       g.save(); if (m.clip) { g.beginPath(); g.rect(...m.clip); g.clip(); }
       for (const l of lines) {
-        const x = (l.left - box.left) / scale - bl, y = (l.top - box.top) / scale - bt + rise; let words = l.text.replace(/\s/g, ' '); if (f.textTransform === 'uppercase') words = words.toUpperCase();
+        const x = (l.left - box.left) / scale - bl, y = (l.top - box.top) / scale - bt + down; let words = l.text.replace(/\s/g, ' '); if (f.textTransform === 'uppercase') words = words.toUpperCase();
         if (m.clip && f.textOverflow === 'ellipsis' && x + g.measureText(words).width > m.clip[0] + m.clip[2] + 1) { while (words && x + g.measureText(words + '…').width > m.clip[0] + m.clip[2]) words = words.slice(0, -1); words += '…'; }
-        g.fillText(words, x, y); if (m.line) g.fillRect(x, Math.round(y + (m.line.by || 2)), (l.right - l.left) / scale, m.line.w);
+        const base = f.letterSpacing === 'normal' ? 0 : px(f.letterSpacing), wide = (l.right - l.left) / scale; g.letterSpacing = `${base}px`; const off = wide - g.measureText(words).width;
+        if (words.length === l.text.length && Math.abs(off) < wide * .1) g.letterSpacing = `${base + off / words.length}px`;   // the canvas makes some letters a little narrower
+        g.fillText(words, x, Math.round(y * k) / k); if (m.line) g.fillRect(x, Math.round(y) + Math.ceil(m.line.by || 2), wide, m.line.w);
       }
       g.restore();
     }
@@ -279,13 +294,17 @@
       const back = white && coat(getComputedStyle(white)); drawing(v, c => { const x = read(c); return x ? css(fit(x, back && lum(back) >= .5 ? back : null)) : c; });
     }
   }
-  function logo(img) {                              // the skull: its dark outline turned grey, and so did the white
+  /* The skull in the bar. A drawing (svg) that you put on a canvas is grey before it gets there, so its pixels are written
+     down here: # is the outline, o is white, * is an eye. Did skull.svg change? Then change this too. */
+  const SKULL = '..##########.. .##oooooooo##. ##o#oooooooo## #o##ooooooooo# #o###oooooooo# #o###oooooooo# #o############ #o####*####*## #o##o####o##o# #o##oooo##ooo# #o####oo##oo## ##o###ooooo### .#o####oooo##. .#o##o#####o#. .##o##oooooo#. ..##ooooooo##. ...#########..'.split(' ');
+  function logo(img) {
     if (img.dataset.drawn) return; img.dataset.drawn = 1;
-    const go = () => { const c = document.createElement('canvas'); c.className = `drawn ${img.className}`.trim(); c.setAttribute('aria-hidden', 'true'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, c.width, c.height); img.after(c); img.style.display = 'none'; };
-    if (img.complete && img.naturalWidth) go(); else img.addEventListener('load', go, { once: true });
+    const c = document.createElement('canvas'), g = c.getContext('2d'), k = 16; c.className = 'drawn'; c.setAttribute('aria-hidden', 'true'); c.width = 14 * k; c.height = 17 * k;
+    SKULL.forEach((row, y) => [...row].forEach((p, x) => { const colour = { '#': '#191917', o: '#ffffff', '*': '#ff5277' }[p]; if (colour) { g.fillStyle = colour; g.fillRect(x * k, y * k, k, k); } }));
+    img.after(c); img.style.display = 'none';
   }
 
-  const clear = el => { el.classList.remove('skinned', 'skin-at'); el.querySelector(':scope>canvas.skin')?.remove(); for (const n of el.querySelectorAll('.skin-up')) n.classList.remove('skin-up', 'skin-at'); };
+  const clear = el => { el.classList.remove('skinned', 'skin-at', 'skin-words'); el.querySelector(':scope>canvas.skin')?.remove(); for (const n of el.querySelectorAll('.skin-up,.skin-own')) n.classList.remove('skin-up', 'skin-own', ...(n.classList.contains('skinned') ? [] : ['skin-at'])); };
   const LIGHT = [...light].join() || 'no-one';
   function faces() {
     asked = 0; if (!document.body) return; const now = new Set();
@@ -311,7 +330,7 @@
   // a clock writes its new time over the canvas too: draw that one again at once, or it blinks
   const again = el => { if (!el.isConnected) return; const s = getComputedStyle(el); face(el, s, ...lightOf(el, s)); };
   for (const n of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'resize', 'load', 'transitionend', 'toggle']) addEventListener(n, ask, true);
-  document.fonts.addEventListener('loadingdone', ask);
+  document.fonts.addEventListener('loadingdone', () => { rises.clear(); ask(); });
 
   const ground = Object.assign(document.createElement('canvas'), { className: 'ground', width: 1, height: 1 });
   ground.setAttribute('aria-hidden', 'true');
