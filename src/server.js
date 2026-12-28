@@ -41,6 +41,7 @@ async function buildStatus() {
     games:  { ok: false, waiting: [], playing: [], live: 0 },
     shine:  { ok: false, players: 0, today: 0, top: [] },
     damage: { ok: false, online: 0, rooms: [] },
+    dig:    { ok: false, today: 0 },
   };
 
   // ── Rise and Shine: players this season and the top 3, from the games server.
@@ -55,6 +56,12 @@ async function buildStatus() {
         .map(p => ({ name: String(p.name || '?').slice(0, 32), lv: Number(p.lv) || 1, side: p.side === 'y' ? 'y' : 'c' })),
     };
   } catch (_) { /* leave shine.ok = false */ }
+
+  // ── Unearthed: how many people dug today.
+  try {
+    const data = await fetchJSON(`${GAMES_URL}/unearthed/api/status`);
+    out.dig = { ok: !!data.ok, today: Number(data.today) || 0 };
+  } catch (_) { /* leave dig.ok = false */ }
 
   // ── Genuine Damage: how many people are there, and the open rooms.
   try {

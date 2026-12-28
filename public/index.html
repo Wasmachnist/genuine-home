@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Play Genuine</title>
-<meta name="description" content="Games for the Genuine Undead: tower defense, artillery with friends, a village to wake up in, a raffle you can check yourself, cards, chess and checkers.">
+<meta name="description" content="Games for the Genuine Undead: tower defense, a BMX ride, artillery with friends, a village to wake up in, five graves a day, cards and a raffle you can check yourself.">
 <meta name="theme-color" content="#181b1c">
 <meta property="og:title" content="Play Genuine">
 <meta property="og:description" content="Games for the Genuine Undead. Pick one and wake somebody up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://playgenuine.games/">
-<meta property="og:image" content="https://playgenuine.games/site/card.png?v=2">
+<meta property="og:image" content="https://playgenuine.games/site/card.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/site/skull.svg" type="image/svg+xml">
 <link rel="preload" href="/site/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
@@ -29,7 +29,7 @@
   .copy h2{margin:0;font:400 clamp(84px,min(12.4vw,24vh),216px)/.76 var(--big);letter-spacing:-.01em}
   .copy h2 span{display:block}
   .copy h2.long{font-size:clamp(72px,min(9.9vw,22vh),176px)}
-  .copy h2.one{font-size:clamp(110px,min(14.6vw,30vh),250px)}
+  .copy h2.one{font-size:clamp(104px,min(12.8vw,28vh),220px)}
   .copy p{margin:clamp(14px,3.6vh,34px) 0 0;max-width:min(27em,41vw);font-size:clamp(18px,1.45vw,26px);text-wrap:pretty}
   .copy .state{margin-top:clamp(6px,1.7vh,16px);font-weight:600;min-height:1.5em}
   .copy .play{margin-top:clamp(12px,3.2vh,32px)}
@@ -60,7 +60,7 @@
     .copy{grid-row:3;align-self:start;max-width:none;width:100%;padding:16px var(--side) 14px;background:var(--deep);transition:background .45s steps(6)}
     .copy h2{font-size:clamp(54px,17vw,116px);line-height:.72}
     .copy h2.long{font-size:clamp(54px,17vw,116px)}
-    .copy h2.one{font-size:clamp(82px,25.6vw,176px);line-height:.957}
+    .copy h2.one{font-size:clamp(72px,25vw,176px);line-height:.98}
     .copy p{margin-top:14px;font-size:16px;line-height:1.4;min-height:5.6em;max-width:none}
     .copy .state{margin-top:6px;min-height:1.4em}
     .copy .play{margin-top:10px;width:100%;min-height:54px}
@@ -124,10 +124,12 @@
 <noscript>
   <ul>
     <li><a href="https://livinggrid.vercel.app/">The Living Grid</a>, created by RR</li>
+    <li><a href="https://taokoltes.com/PunkXUndead/">Punk x Undead</a>, created by TaoKoltes</li>
     <li><a href="https://games.playgenuine.games/genuine-damage/">Genuine Damage</a></li>
     <li><a href="https://games.playgenuine.games/rise-and-shine/">Rise and Shine</a></li>
+    <li><a href="https://games.playgenuine.games/unearthed">Unearthed</a></li>
+    <li><a href="https://games.playgenuine.games/rise-and-bid">Rise and Bid</a></li>
     <li><a href="https://raffle.playgenuine.games">Last Undead Standing</a></li>
-    <li><a href="https://games.playgenuine.games/">Rise and Bid, Chess and Checkers</a></li>
   </ul>
 </noscript>
 
@@ -158,18 +160,18 @@
   const GAMES = [
     { id: 'the-living-grid', host: 'grid', name: ['The Living', 'Grid'], href: 'https://livinggrid.vercel.app/', go: 'Defend the city', by: 'RR',
       text: 'Tower defense in 3D. Rogue programs are breaking in: wall them into a maze and shoot them down before they reach the heart of the city.' },
+    { id: 'punk-x-undead', host: 'punk', name: ['Punk x', 'Undead'], href: 'https://taokoltes.com/PunkXUndead/', go: 'Get on your bike', by: 'TaoKoltes',
+      text: 'An endless BMX ride around the world, as an Undead or a punk. Jump the dynamite, grab the coins and beat the bosses. You have three hearts.' },
     { id: 'genuine-damage', host: 'damage', name: ['Genuine', 'Damage'], href: G + '/genuine-damage/', go: 'Take aim',
       text: 'Set your angle, read the wind and blow the ground away under your friends. Eight mounts, seven worlds, up to 4 against 4. No account needed.' },
     { id: 'rise-and-shine', host: 'shine', name: ['Rise and', 'Shine'], href: G + '/rise-and-shine/', go: 'Wake up',
       text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
-    { id: 'raffle', host: 'raffle', name: ['Last Undead', 'Standing'], href: R, go: 'Enter the raffle',
-      text: 'An NFT raffle that you can check yourself. Grab a ticket, follow the draw and recalculate the winner in your own browser.' },
+    { id: 'unearthed', host: 'dig', name: ['Unearthed'], href: G + '/unearthed', go: 'Grab a shovel',
+      text: 'Somebody is buried here, but who? Dig up a few pixels and name him, in as few digs as you can. Five new graves every day.' },
     { id: 'rise-and-bid', host: 'bid', name: ['Rise and', 'Bid'], href: G + '/rise-and-bid', go: 'Take a seat', lobby: 'Rise and Bid',
       text: 'Bid blind, sell smart. A card game for 3 to 6 players, played with cards from the collection.' },
-    { id: 'chess', host: 'chess', name: ['Chess'], href: G + '/chess', go: 'Sit down', lobby: 'Chess',
-      text: 'One against one, in real time and with a clock. Blitz, Rapid or Classic. He has been thinking about his first move since 1891.' },
-    { id: 'checkers', host: 'checkers', name: ['Checkers'], href: G + '/checkers', go: 'Set up the board', lobby: 'Checkers',
-      text: 'International draughts on a board of 10 by 10, one against one. If you can take a piece, you have to.' },
+    { id: 'raffle', host: 'raffle', name: ['Last Undead', 'Standing'], href: R, go: 'Enter the raffle',
+      text: 'An NFT raffle that you can check yourself. Grab a ticket, follow the draw and recalculate the winner in your own browser.' },
   ];
   const title = g => g.name.join(' ');
   const link = host => GAMES.find(g => g.host === host).href;
@@ -216,6 +218,7 @@
     if (g.by) return [false, 'Created by ' + g.by];
     if (!data) return [false, ''];
     if (g.host === 'shine') { const s = data.shine; return !s.ok ? [false, 'The village does not answer right now.'] : s.today ? [true, `${s.today} of ${s.players} Undead were up today`, `${s.today} up today`] : [false, s.players ? `${s.players} Undead, all asleep` : 'Everybody is still asleep. Be the first.']; }
+    if (g.host === 'dig') { const d = data.dig || {}; return !d.ok ? [false, 'The graveyard does not answer right now.'] : d.today ? [true, many(d.today, 'person', 'people') + ' dug today', d.today + ' dug today'] : [false, 'Nobody has dug yet today. Be the first.']; }
     if (g.host === 'damage') { const d = data.damage, w = (d.rooms || []).filter(r => r.status === 'waiting').length, p = (d.rooms || []).length - w; return !d.ok ? [false, 'The battlefield does not answer right now.'] : w ? [true, many(w, 'open room')] : p ? [true, many(p, 'match', 'matches') + ' going on'] : [false, 'No open rooms. Make one, or play the computer.']; }
     if (g.host === 'raffle') { const r = data.raffle, n = (r.open || []).length; return !r.ok ? [false, 'The raffle does not answer right now.'] : n ? [true, many(n, 'raffle') + ' open', n + ' open'] : r.awaiting ? [true, 'The draw is coming up'] : r.upcoming ? [false, 'The next raffle is planned'] : [false, 'No open raffle right now.']; }
     const l = data.games, w = (l.waiting || []).filter(t => t.game === g.lobby).length, p = (l.playing || []).filter(t => t.game === g.lobby).length;
@@ -235,9 +238,9 @@
     const { raffle, damage, games, shine } = data, out = [];
     for (const r of raffle.open || []) out.push(row(R, /^https?:/.test(r.image || '') ? `<img src="${esc(r.image)}" alt="" loading="lazy">` : face('raffle'), r.prize || 'Raffle #' + r.id, 'Last Undead Standing', r.tickets == null ? 'Open' : r.maxTickets ? `${r.tickets}/${r.maxTickets}` : many(r.tickets, 'ticket')));
     for (const r of (damage.rooms || []).filter(r => r.status === 'waiting')) out.push(row(link('damage'), face('damage'), r.host + ' opened a room', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), `${r.players}/${r.max}`));
-    for (const t of games.waiting || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is waiting', t.game, `${t.players}/${t.max}`)); }
+    for (const t of games.waiting || []) { const g = GAMES.find(g => g.lobby === t.game); if (g) out.push(row(g.href, face(g.host), t.host + ' is waiting', t.game, `${t.players}/${t.max}`)); }
     for (const r of (damage.rooms || []).filter(r => r.status === 'playing')) out.push(row(link('damage'), face('damage'), r.host + ' is playing', 'Genuine Damage' + (r.mode ? ', ' + r.mode : ''), 'Playing'));
-    for (const t of games.playing || []) { const g = GAMES.find(g => g.lobby === t.game); out.push(row(g ? g.href : G, face(g ? g.host : 'bid'), t.host + ' is playing', t.game, 'Playing')); }
+    for (const t of games.playing || []) { const g = GAMES.find(g => g.lobby === t.game); if (g) out.push(row(g.href, face(g.host), t.host + ' is playing', t.game, 'Playing')); }
     const reach = raffle.ok || damage.ok || games.ok;
     const open = out.length ? `<ul class="list">${out.slice(0, 6).join('')}</ul>${out.length > 6 ? `<p class="sum">And ${out.length - 6} more.</p>` : ''}`
       : `<p class="quiet">${reach ? 'All quiet, every table is free.' : 'The games do not answer right now.'} Open <a href="${link('damage')}">a room in Genuine Damage</a> or <a href="${link('bid')}">a table for Rise and Bid</a>, and send your friends the link.</p>`;
