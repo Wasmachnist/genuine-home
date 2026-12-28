@@ -6,13 +6,14 @@
      buttons                     become dark grey
      text                        very light text stays; everything else is turned around, so black becomes white
      drawings (svg)              all colours move to the middle, so black becomes grey
-     canvas, and small pictures that repeat as a background: left alone
-     filters                     are applied after all this, on the changed colours
+     canvas                      left alone
+     small pictures that repeat as a background: about half as bright, but the colour stays right
+     filters                     are skipped, so turning a colour around does not work
 
    So this file hands the colours over in a form that survives. It only runs in Samsung Internet, and it can't see
    whether dark mode is on: the page has to look the same with and without it. It goes through the styles once:
-     a dark colour               also comes as a small picture of that colour
-     a light colour, dark text   is written as its opposite and turned around by a filter
+     a background                also comes as a small picture of the same colour
+     a light button              is drawn on a canvas on top of itself, with its words, so it stays light
      light grey text             gets just light enough to be left alone
      pixel drawings              are drawn on a canvas, and so are the page's background and the chess and checkers boards
    Pages need nothing for this but the script itself, at the end of <head>, after the styles. */
@@ -67,36 +68,28 @@
     return r;
   }
   const isLight = v => { const x = span(v); return !!x && x.lo >= .5 && ![...v.matchAll(TOKEN)].some(m => RAW[m[1]]); };
-  const opposite = v => v.replace(TOKEN, (m, n) => n ? (look(n) || values.has(n) === false ? `var(${n}-i` : m) : css(flip(read(m))));
   const single = v => /^var\(--[\w-]+(,\s*#[\da-f]+)?\)$/i.test(v) || !!read(v);
-  const picture = (v, light) => {                   // the same colour as a small picture, when it is one colour
-    const c = read(v); if (c) return tile(light ? flip(c) : c);
-    const m = v.match(/^var\((--[\w-]+)(?:,\s*(#[\da-f]+))?\)$/i); return m ? `var(${m[1]}-t${m[2] ? ',' + tile(light ? flip(read(m[2])) : read(m[2])) : ''})` : 'none';
+  const picture = v => {                            // the same colour as a small picture, when it is one colour
+    const c = read(v); if (c) return tile(c);
+    const m = v.match(/^var\((--[\w-]+)(?:,\s*(#[\da-f]+))?\)$/i); return m ? `var(${m[1]}-t${m[2] ? ',' + tile(read(m[2])) : ''})` : 'none';
   };
 
   /* ---------- one block of declarations ---------- */
   function variables(get, names, set) {
     for (const n of names) {
-      if (!/^--/.test(n) || /-(i|t)$|^--(nf|inv|in)$/.test(n) || mixed.has(n)) continue;
-      const v = get(n).trim(), c = read(v), light = (look(n) || {}).lo >= .5 && !RAW[n];
-      if (c) { const l = RAW[n] ? c : lift(c); if (l !== c) set(n, css(l)); set(n + '-i', css(flip(l))); set(n + '-t', tile(light ? flip(l) : l)); }
-      else if (look(n)) { set(n + '-i', opposite(v)); set(n + '-t', single(v) ? picture(v, light) : 'none'); }
+      if (!/^--/.test(n) || /-t$|^--(nf|skin)$/.test(n) || mixed.has(n)) continue;
+      const v = get(n).trim(), c = read(v);
+      if (c) { const l = RAW[n] ? c : lift(c); if (l !== c) set(n, css(l)); set(n + '-t', tile(l)); }
+      else if (look(n)) set(n + '-t', single(v) ? picture(v) : 'none');
     }
   }
-  // of the shadows on something light only the ones inside it survive: turned around, a dark shadow would glow
-  const inner = v => v.split(/,(?![^()]*\))/).filter(x => /inset/.test(x) || (span(x) || {}).lo >= .5).join(',') || 'none';
-  function box(get, set, inside) {                  // returns true when it was a background; inside: it stands on something that is turned around already
-    const bg = (get('background') || get('background-color')).trim(), f = get('filter');
-    if (f && f !== 'none' && !inside) set('filter', 'var(--inv,) ' + f, 'filter');
-    if (!bg || /url\(|text/.test(bg) || /text/.test(get('background-clip') + get('-webkit-background-clip'))) return !!bg;
-    const light = isLight(bg), one = single(bg), x = span(bg);
-    if (!inside) { set('--inv', light ? 'invert(1)' : ' ', 'background'); set('--in', light ? '1' : 'inherit', 'background'); }
-    if (light || (inside && x)) {
-      if (one) { set('background-color', opposite(bg), 'background'); set('background-image', light ? picture(bg, true) : read(bg) ? tile(flip(read(bg))) : 'none', 'background'); }
-      else set('background', opposite(bg), 'background');
-      for (const p of ['color', 'box-shadow', 'border', 'border-color', 'text-shadow']) { const v = get(p); if (v && span(v)) set(p, opposite(p === 'box-shadow' && light ? inner(v) : v), p); }
-    } else if (one && x && !(x.clear && read(bg) && lum(read(bg)) < .25)) {   // a dark veil comes through well enough by itself
-      set('background-image', picture(bg, false), 'background'); if (x.clear) set('background-color', 'transparent', 'background');
+  function box(get, set) {                          // returns true when it was a background
+    const bg = (get('background') || get('background-color')).trim(); if (!bg) return false;
+    const one = single(bg), x = span(bg);
+    set('--skin', one && isLight(bg) ? bg : 'none', 'background');           // light: is it a button, then faces() below draws it
+    if (/url\(|text/.test(bg) || /text/.test(get('background-clip') + get('-webkit-background-clip'))) return true;
+    if (one && x && !(x.clear && read(bg) && lum(read(bg)) < .25)) {         // a dark veil comes through well enough by itself
+      set('background-image', picture(bg), 'background'); if (x.clear) set('background-color', 'transparent', 'background');
     }
     return true;
   }
@@ -107,35 +100,29 @@
   for (const s of sheets) walk(s, r => { for (const n of r.style) if (n.startsWith('--')) note(n, r.style.getPropertyValue(n)); });
   // mixed colours are only known on the page itself: the browser works them out for every element that has its own background colour
   for (const [n, v] of values) if ([...v].some(x => /^color-mix/.test(x))) { mixed.add(n); known.set(n, { lo: 0, hi: 0 }); try { CSS.registerProperty({ name: n, syntax: '<color>', inherits: true, initialValue: 'transparent' }); } catch {} }
-  const mixes = el => { const s = getComputedStyle(el); for (const n of mixed) { const c = read(s.getPropertyValue(n)); if (c) { el.style.setProperty(n + '-t', tile(c)); el.style.setProperty(n + '-i', css(flip(c))); } } };
-  const later = [];
+  const mixes = el => { const s = getComputedStyle(el); for (const n of mixed) { const c = read(s.getPropertyValue(n)); if (c) el.style.setProperty(n + '-t', tile(c)); } };
   for (const s of sheets) walk(s, r => {
     const st = r.style, get = p => st.getPropertyValue(p), set = (p, v, like) => st.setProperty(p, v, like ? st.getPropertyPriority(like) || st.getPropertyPriority(like + '-color') : '');
-    const inside = [], also = (p, v, like) => inside.push(`${p}:${v}${like && st.getPropertyPriority(like) ? '!important' : ''}`), c = get('color'), x = c && span(c);
+    const c = get('color'), x = c && span(c);
     variables(get, [...st], set);
-    if (!isLight(get('background') || get('background-color'))) box(get, also, true);
-    if (!inside.length && x) also('color', read(c) ? css(lift(flip(read(c)), .55)) : opposite(c), 'color');
-    if (inside.length) later.push([r, `@container style(--in:1){${r.selectorText}{${inside.join(';')}}}`]);
     if (!box(get, set) && x && read(c)) { const l = lift(read(c)); if (lum(l) > lum(read(c)) + .001) set('color', css(l), 'color'); }
   });
-  for (const [r, text] of later.reverse()) { const p = r.parentRule || r.parentStyleSheet, i = [...p.cssRules].indexOf(r); try { p.insertRule(text, i + 1); } catch {} }
-
-  try { CSS.registerProperty({ name: '--inv', syntax: '*', inherits: false }); } catch {}
+  try { CSS.registerProperty({ name: '--skin', syntax: '*', inherits: false }); } catch {}
   const own = document.createElement('style');
   own.textContent = `
-    *,*::before,*::after{filter:var(--inv,none)}
-    @container style(--in:1){*,*::before,*::after{--inv: !important}img,video,canvas,${DRAWN},.emoji{filter:invert(1)}svg canvas{filter:none}}
+    .sam .skin-at{position:relative}.sam .skinned>.skin{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none;image-rendering:auto}
     .sam body{isolation:isolate}
     .sam body>canvas.ground{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:-1;pointer-events:none}
     .sam .board{position:relative;isolation:isolate}
     .sam .board>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
-    .sam .board>.cell{background:none}`;
+    .sam .board>.cell{background:none}.sam .piece.w{filter:none}.sam .piece.king::after{content:none}
+    .sam .disc{position:absolute;left:-14%;top:-14%;width:128%;height:128%;pointer-events:none}`;
   document.head.append(own);
 
   /* ---------- what appears on the page later ---------- */
   const done = new WeakMap();
   function inline(el) {
-    const st = el.style, names = [...st].filter(n => n.startsWith('--') && !/-(i|t)$|^--(nf|inv|in)$/.test(n));
+    const st = el.style, names = [...st].filter(n => n.startsWith('--') && !/-t$|^--(nf|skin)$/.test(n));
     if (names.length) {
       const now = names.map(n => n + st.getPropertyValue(n)).join(); if (done.get(el) !== now) {
         done.set(el, now); for (const n of names) if (!values.has(n)) note(n, st.getPropertyValue(n));
@@ -172,12 +159,69 @@
     c.style.cssText = 'display:block;position:static;width:100%;height:100%;image-rendering:pixelated'; f.append(c); svg.replaceChildren(f);
   }
 
+  /* A draught is a gradient, and that turns black, the white ones too. So the draughts are drawn, and so are the dots
+     that show where you can go. */
+  function disc(el) {
+    const cell = el.parentElement.classList, s = getComputedStyle(el), v = n => s.getPropertyValue(n).trim(), c = document.createElement('canvas'), g = c.getContext('2d'); c.className = 'disc'; c.width = c.height = 128;
+    const ring = (r, w, colour) => { g.beginPath(); g.arc(64, 64, r, 0, 7); g.lineWidth = w; g.strokeStyle = colour; g.stroke(); };
+    if (el.classList.contains('target')) {
+      const cap = el.classList.contains('cap'), colour = cap ? '#ff4d8d' : '#ffd21f'; if (parseFloat(s.borderTopWidth)) ring(46, 8, colour); else { g.fillStyle = colour; g.beginPath(); g.arc(64, 64, 50, 0, 7); g.fill(); }
+    } else {
+      const white = el.classList.contains('w'), mark = cell.contains('selected') ? v('--green') : cell.contains('mustcap') ? v('--pink') : '', f = g.createRadialGradient(48, 44, 2, 64, 64, 54);
+      for (const [at, colour] of white ? [[0, '#fff'], [.6, '#f3efe4'], [1, '#b9ad92']] : [[0, '#6a6a6a'], [.58, '#2a2a2a'], [1, '#0c0c0c']]) f.addColorStop(at, colour);
+      if (mark) ring(55, 9, mark); g.fillStyle = f; g.beginPath(); g.arc(64, 64, 50, 0, 7); g.fill(); ring(48, 4, white ? '#cbbf9f' : '#8a8a8a');
+      if (el.classList.contains('king')) { g.fillStyle = white ? '#6f6038' : '#ffdf00'; g.font = '64px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♛', 64, 66); }
+    }
+    el.append(c);
+  }
   function board(b) {
     const cells = b.querySelectorAll(':scope>.cell'), n = Math.sqrt(cells.length); if (n !== 8 && n !== 10) return;
     const s = getComputedStyle(b), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = n;
     cells.forEach((e, i) => { g.fillStyle = s.getPropertyValue(e.classList.contains('light') ? '--light' : '--dark'); g.fillRect(i % n, Math.floor(i / n), 1, 1); });
-    b.append(c);
+    b.querySelectorAll('.piece,.target').forEach(disc); b.append(c);
   }
+
+  /* ---------- light buttons ----------
+     In dark mode a white button turns grey or black, and a filter doesn't help (seen on a real phone, 28 December 2026).
+     A canvas is left alone. So every light button gets one on top, with the same colour, the same shadow and the same words.
+     The button itself stays underneath, for whoever clicks it or has it read out. */
+  const shadows = v => v === 'none' ? [] : v.split(/,(?![^()]*\))/).map(x => ({ c: read(x.match(/(?:rgba?|color)\([^)]*\)/)[0]), n: x.replace(/(?:rgba?|color)\([^)]*\)/, '').match(/-?[\d.]+(?=px)/g).map(Number), inside: /inset/.test(x) }));
+  // the browser may hand us its own version of the colour of the words: on a light button they are always dark
+  const dark = c => lum(c) > .55 ? flip(c) : c;
+  function face(el, s, bg) {
+    const box = el.getBoundingClientRect(), k = devicePixelRatio || 1, W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+    const scale = box.width / el.offsetWidth || 1, bl = parseFloat(s.borderLeftWidth) || 0, bt = parseFloat(s.borderTopWidth) || 0;
+    let c = el.querySelector(':scope>canvas.skin'); if (!c) { c = document.createElement('canvas'); c.className = 'skin'; c.setAttribute('aria-hidden', 'true'); el.append(c); }
+    el.classList.toggle('skinned', true); if (s.position === 'static') el.classList.add('skin-at');
+    c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.scale(k, k);
+    g.fillStyle = css(bg); g.fillRect(0, 0, W, H);
+    for (const { c: colour, n: [x, y, , spread = 0], inside } of shadows(s.boxShadow).reverse()) {
+      if (!inside || !colour) continue; const p = new Path2D(); p.rect(0, 0, W, H); p.rect(spread + x, spread + y, Math.max(0, W - 2 * spread), Math.max(0, H - 2 * spread)); g.fillStyle = css(colour); g.fill(p, 'evenodd');
+    }
+    const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
+    for (let t; (t = words.nextNode());) {
+      if (!t.data.trim()) continue; const f = getComputedStyle(t.parentElement), colour = read(f.color); if (!colour || f.visibility === 'hidden') continue;
+      g.font = `${f.fontStyle} ${f.fontWeight} ${f.fontSize} ${f.fontFamily}`; g.letterSpacing = f.letterSpacing === 'normal' ? '0px' : f.letterSpacing; g.fillStyle = css(dark(colour)); g.globalAlpha = +f.opacity;
+      const up = g.measureText('x').fontBoundingBoxAscent, lines = [];
+      for (let i = 0; i < t.length; i++) { r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getClientRects()[0]; if (!b || !b.width) continue; const l = lines[lines.length - 1]; if (l && Math.abs(l.top - b.top) < 3) l.text += t.data[i]; else lines.push({ top: b.top, left: b.left, text: t.data[i] }); }
+      for (const l of lines) g.fillText(f.textTransform === 'uppercase' ? l.text.toUpperCase() : l.text, (l.left - box.left) / scale - bl, (l.top - box.top) / scale - bt + up);
+      g.globalAlpha = 1;
+    }
+  }
+  // only words: no pictures, and nothing that the styles put in front of or behind them
+  const extra = e => ['::before', '::after'].some(p => !/^(none|normal)$/.test(getComputedStyle(e, p).content));
+  const plain = el => !extra(el) && ![...el.querySelectorAll('*')].some(e => e.className !== 'skin' && (/^(img|svg|canvas|gu-face|input|video)$/i.test(e.tagName) || extra(e)));
+  function faces() {
+    asked = 0; if (!document.body) return;
+    for (const el of document.querySelectorAll('a,button,[role=button]')) {
+      const s = getComputedStyle(el), skin = s.getPropertyValue('--skin').trim(), bg = skin && skin !== 'none' && read(skin);
+      if (bg && bg[3] === 1 && plain(el)) face(el, s, bg);
+      else if (el.classList.contains('skinned')) { el.classList.remove('skinned', 'skin-at'); el.querySelector(':scope>canvas.skin')?.remove(); }
+    }
+  }
+  let asked = 0; const ask = () => { asked ||= requestAnimationFrame(() => requestAnimationFrame(faces)); };
+  for (const n of ['pointerover', 'pointerout', 'pointerdown', 'pointerup', 'focusin', 'focusout', 'resize', 'load', 'transitionend']) addEventListener(n, ask, true);
+  document.fonts.addEventListener('loadingdone', ask);
 
   const ground = Object.assign(document.createElement('canvas'), { className: 'ground', width: 1, height: 1 });
   ground.setAttribute('aria-hidden', 'true');
@@ -186,6 +230,8 @@
     const c = getComputedStyle(document.body).backgroundColor; if (!ground.isConnected) document.body.append(ground);
     if (c !== was) { was = c; const g = ground.getContext('2d'); g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); }
   }
+
+  addEventListener('transitionend', e => { if (e.target === document.body || e.target === root) floor(); });   // the colour of the page can fade to another one
 
   const fresh = el => {
     if (el.nodeType !== 1) return;
@@ -198,9 +244,11 @@
   new MutationObserver(list => {
     for (const m of list) {
       if (m.type === 'attributes') { if (m.target === document.body || m.target === root) floor(); if (m.attributeName === 'data-ground' && mixed.size) mixes(m.target); if (m.attributeName === 'style' && m.target.hasAttribute('style') && !(m.target instanceof SVGElement)) inline(m.target); continue; }
+      if (m.type === 'characterData') continue;
       m.addedNodes.forEach(fresh);
       if (m.target.classList?.contains('board') && !m.target.querySelector(':scope>canvas')) board(m.target);
     }
     if (document.body && !ground.isConnected) floor();
-  }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'data-ground', 'class'] });
+    if (list.some(m => m.type !== 'childList' || [...m.addedNodes, ...m.removedNodes].some(n => n.className !== 'skin'))) ask();
+  }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style', 'data-ground', 'class', 'hidden', 'disabled', 'aria-selected', 'aria-checked', 'aria-pressed', 'aria-disabled'] });
 })();
