@@ -42,7 +42,9 @@
   .pick small{display:block;font-size:13px;margin-top:5px;color:#fffb}
   .pick button:hover gu-face{transform:translateY(-6px)}
   .pick [aria-selected=true]{background:var(--g0)}
-  .pick [aria-selected=true] gu-face,.pick [aria-selected=true]:hover gu-face{transform:none;box-shadow:0 0 0 var(--px) var(--bone)}
+  .pick [aria-selected=true] gu-face,.pick [aria-selected=true]:hover gu-face{transform:none}
+  /* the white edge is a white square behind it: a shadow turns dark in the dark mode of some phones */
+  .pick i{position:relative;isolation:isolate;display:block}.pick gu-face{position:relative}.pick u{position:absolute;inset:calc(-1*var(--px))}.pick [aria-selected=true] u{background:var(--bone)}
   .pick button:focus-visible{outline-offset:-8px}
   @media(max-width:1440px){.pick button{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:0 6px 0 10px}.pick gu-face{width:44px}.pick b{font-size:20px}.pick small{display:none}}
   @media(max-width:1040px){.pick button{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:0 3px 0 7px}.pick gu-face{width:36px}.pick b{font-size:18px}}
@@ -181,7 +183,7 @@
   const pick = $('.pick'), panel = $('#game'), scene = $('gu-scene');
   let on = GAMES[0], data = null;
 
-  pick.innerHTML = GAMES.map(g => `<button role="tab" id="t-${g.host}" data-ground="${U.hosts[g.host].ground}" aria-controls="game"><gu-face host="${g.host}"></gu-face><span><b>${title(g)}</b><small></small></span></button>`).join('');
+  pick.innerHTML = GAMES.map(g => `<button role="tab" id="t-${g.host}" data-ground="${U.hosts[g.host].ground}" aria-controls="game"><i><u></u><gu-face host="${g.host}"></gu-face></i><span><b>${title(g)}</b><small></small></span></button>`).join('');
   const tabs = [...pick.children];
 
   function show(g) {
