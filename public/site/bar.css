@@ -37,6 +37,9 @@
   .top .brand{font-size:27px;gap:8px}.top .brand :is(img,canvas.drawn){width:22px;height:27px}.top nav{gap:4px clamp(10px,4vw,16px)}
   .top:has(gu-me,.me) .brand span,.me summary span{display:none}
 }
+/* the name next to the skull (only where you can't sign in) has to fit beside both links */
+@media(max-width:389px){.top:not(:has(gu-me,.me)),.top:not(:has(gu-me,.me)) nav{gap:8px 12px}}
+@media(max-width:379px){.top:not(:has(gu-me,.me)){font-size:21px}.top:not(:has(gu-me,.me)) .brand{font-size:24px;gap:7px}}
 @media(max-width:359px){.top,.top.bar{gap:8px}.top nav{gap:8px}.top .brand span{display:none}.me-in{padding-inline:9px}}
 
 /* the bottom of every page:
