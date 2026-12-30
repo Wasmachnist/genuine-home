@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Play Genuine</title>
-<meta name="description" content="Games for the Genuine Undead: tower defense, a BMX ride, mech combat, artillery with friends, a village to wake up in, five graves a day, cards and a raffle you can check yourself.">
+<meta name="description" content="Games for the Genuine Undead: tower defense, a BMX ride, mech combat, artillery with friends, a village to wake up in, five graves a day, slot machines for Bones, cards and a raffle you can check yourself.">
 <meta name="theme-color" content="#181b1c">
 <meta property="og:title" content="Play Genuine">
 <meta property="og:description" content="Games for the Genuine Undead. Pick one and wake somebody up.">
@@ -35,7 +35,7 @@
   .copy .play{margin-top:clamp(12px,3.2vh,32px)}
   .who{position:absolute;right:var(--side);bottom:calc(var(--bar) + 14px);font-size:14px;background:var(--ink);padding:4px 10px}
 
-  .pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));height:var(--bar);background:var(--ink)}
+  .pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));height:var(--bar);background:var(--ink)}
   .pick button{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;padding:0 6px 0 16px;border:0;background:none;color:inherit;font:15px/1.3 var(--words);text-align:left;cursor:pointer;position:relative}
   .pick gu-face{width:64px;transition:transform .16s steps(3)}
   .pick b{display:block;font:400 23px/.92 var(--big)}
@@ -47,13 +47,13 @@
   .pick i{position:relative;isolation:isolate;display:block}.pick gu-face{position:relative}.pick u{position:absolute;inset:calc(-1*var(--px))}.pick [aria-selected=true] u{background:var(--bone)}
   .pick button:focus-visible{outline-offset:-8px}
   @media(max-width:1440px){.pick button{grid-template-columns:44px minmax(0,1fr);gap:9px;padding:0 6px 0 10px}.pick gu-face{width:44px}.pick b{font-size:20px}.pick small{display:none}}
-  @media(max-width:1040px){.pick button{grid-template-columns:36px minmax(0,1fr);gap:7px;padding:0 3px 0 7px}.pick gu-face{width:36px}.pick b{font-size:18px}}
+  @media(max-width:1100px){.pick button{grid-template-columns:34px minmax(0,1fr);gap:6px;padding:0 2px 0 6px}.pick gu-face{width:34px}.pick b{font-size:16.5px}}
 
   @media(min-width:901px) and (max-height:700px){#stage{--bar:88px}.pick small{display:none}}
   /* a phone on its side */
   @media(min-width:601px) and (max-height:500px){
     #stage{--bar:60px}.copy h2,.copy h2.long{font-size:68px}.copy p{font-size:15px;line-height:1.35;margin-top:12px;max-width:46vw}.copy .state{margin-top:4px}.copy .state:not(.by){display:none}.play{min-height:46px;font-size:28px;padding:4px 22px 10px}
-    .pick button{grid-template-columns:30px minmax(0,1fr);gap:6px;padding:0 2px 0 6px}.pick gu-face{width:30px}.pick b{font-size:15.5px}.who{display:none}
+    .pick button{grid-template-columns:26px minmax(0,1fr);gap:5px;padding:0 1px 0 5px}.pick gu-face{width:26px}.pick b{font-size:14.5px}.who{display:none}
   }
   @media(max-width:900px) and (min-height:501px),(max-width:600px){
     #stage{--bar:auto;grid-template-rows:auto auto 1fr auto;min-height:0}
@@ -131,6 +131,7 @@
     <li><a href="https://games.playgenuine.games/genuine-damage/">Genuine Damage</a></li>
     <li><a href="https://games.playgenuine.games/rise-and-shine/">Rise and Shine</a></li>
     <li><a href="https://games.playgenuine.games/unearthed">Unearthed</a></li>
+    <li><a href="https://games.playgenuine.games/rise-and-spin">Rise and Spin</a></li>
     <li><a href="https://games.playgenuine.games/rise-and-bid">Rise and Bid</a></li>
     <li><a href="https://raffle.playgenuine.games">Last Undead Standing</a></li>
   </ul>
@@ -173,6 +174,8 @@
       text: 'Spend your Shine on odd jobs in the undead village. Earn Bones, collect traits and dress up your Undead. Classic against Cyberpunk, every week.' },
     { id: 'unearthed', host: 'dig', name: ['Unearthed'], href: G + '/unearthed', go: 'Grab a shovel',
       text: 'Somebody is buried here, but who? Dig up a few pixels and name him, in as few digs as you can. Five new graves every day.' },
+    { id: 'rise-and-spin', host: 'spin', name: ['Rise and', 'Spin'], href: G + '/rise-and-spin', go: 'Pull the lever',
+      text: 'Three slot machines that pay back a little more than you put in. You get 1,000 Bones, and another 1,000 every four hours. No money, just Bones.' },
     { id: 'rise-and-bid', host: 'bid', name: ['Rise and', 'Bid'], href: G + '/rise-and-bid', go: 'Take a seat', lobby: 'Rise and Bid',
       text: 'Bid blind, sell smart. A card game for 3 to 6 players, played with cards from the collection.' },
     { id: 'raffle', host: 'raffle', name: ['Last Undead', 'Standing'], href: R, go: 'Enter the raffle',
@@ -224,6 +227,7 @@
     if (!data) return [false, ''];
     if (g.host === 'shine') { const s = data.shine; return !s.ok ? [false, 'The village does not answer right now.'] : s.today ? [true, `${s.today} of ${s.players} Undead were up today`, `${s.today} up today`] : [false, s.players ? `${s.players} Undead, all asleep` : 'Everybody is still asleep. Be the first.']; }
     if (g.host === 'dig') { const d = data.dig || {}; return !d.ok ? [false, 'The graveyard does not answer right now.'] : d.today ? [true, many(d.today, 'person', 'people') + ' dug today', d.today + ' dug today'] : [false, 'Nobody has dug yet today. Be the first.']; }
+    if (g.host === 'spin') { const s = data.spin || {}; return !s.ok ? [false, 'The machines do not answer right now.'] : s.today ? [true, many(s.today, 'person', 'people') + ' played today', s.today + ' played today'] : [false, 'Nobody has played yet today. Be the first.']; }
     if (g.host === 'damage') { const d = data.damage, w = (d.rooms || []).filter(r => r.status === 'waiting').length, p = (d.rooms || []).length - w; return !d.ok ? [false, 'The battlefield does not answer right now.'] : w ? [true, many(w, 'open room')] : p ? [true, many(p, 'match', 'matches') + ' going on'] : [false, 'No open rooms. Make one, or play the computer.']; }
     if (g.host === 'raffle') { const r = data.raffle, n = (r.open || []).length; return !r.ok ? [false, 'The raffle does not answer right now.'] : n ? [true, many(n, 'raffle') + ' open', n + ' open'] : r.awaiting ? [true, 'The draw is coming up'] : r.upcoming ? [false, 'The next raffle is planned'] : [false, 'No open raffle right now.']; }
     const l = data.games, w = (l.waiting || []).filter(t => t.game === g.lobby).length, p = (l.playing || []).filter(t => t.game === g.lobby).length;

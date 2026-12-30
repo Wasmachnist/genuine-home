@@ -42,6 +42,7 @@ async function buildStatus() {
     shine:  { ok: false, players: 0, today: 0, top: [] },
     damage: { ok: false, online: 0, rooms: [] },
     dig:    { ok: false, today: 0 },
+    spin:   { ok: false, today: 0 },
   };
 
   // ── Rise and Shine: players this season and the top 3, from the games server.
@@ -62,6 +63,12 @@ async function buildStatus() {
     const data = await fetchJSON(`${GAMES_URL}/unearthed/api/status`);
     out.dig = { ok: !!data.ok, today: Number(data.today) || 0 };
   } catch (_) { /* leave dig.ok = false */ }
+
+  // ── Rise and Spin: how many people played today.
+  try {
+    const data = await fetchJSON(`${GAMES_URL}/rise-and-spin/api/status`);
+    out.spin = { ok: !!data.ok, today: Number(data.today) || 0 };
+  } catch (_) { /* leave spin.ok = false */ }
 
   // ── Genuine Damage: how many people are there, and the open rooms.
   try {
