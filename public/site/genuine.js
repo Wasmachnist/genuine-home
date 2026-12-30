@@ -122,7 +122,7 @@
       }, () => {});
     }
     fit() {
-      const W = this.clientWidth, H = this.clientHeight, cell = Math.max(2, Math.round(H / 40));
+      const W = this.clientWidth, H = this.clientHeight, cell = Math.max(2, Math.round(H / 40)); if (!W || !H) return;    // not on the screen right now
       this.cell = cell; this.w = Math.ceil(W / cell); this.h = Math.ceil(H / cell);
       Object.assign(this.c, { width: this.w, height: this.h }); this.c.style.width = this.w * cell + 'px'; this.c.style.height = this.h * cell + 'px';
       const row = (y, shift, shade, from) => { const l = []; for (let x = shift; x < this.w + 4; x += 17) l.push({ x, y, shade, u: this.who[(from + l.length) % this.who.length] }); return l; };
