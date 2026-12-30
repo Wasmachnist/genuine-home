@@ -61,16 +61,17 @@
     }
   }
 
-  /* CSS decides where the portrait stands: --rows = how many pixels fit in the height, --at = its middle, from 0 to 1 */
+  /* CSS decides where the portrait stands: --rows = how many pixels fit in the height, --at = its middle, from 0 to 1.
+     ground="ocean" gives it another background than the host's own */
   class Scene extends HTMLElement {
-    static observedAttributes = ['host'];
+    static observedAttributes = ['host', 'ground'];
     connectedCallback() {
       if (!this.c) { this.c = document.createElement('canvas'); this.append(this.c); this.setAttribute('aria-hidden', 'true'); this.awake = false; }
       this.ro = new ResizeObserver(() => this.fit()); loaded.then(() => { this.ro.observe(this); this.blink(); }, () => {});
     }
     disconnectedCallback() { this.ro.disconnect(); clearTimeout(this.t); cancelAnimationFrame(this.f); }
     attributeChangedCallback(_, was, is) { if (this.w && was !== is) this.change(); }
-    get host() { return U.hosts[this.getAttribute('host')]; }
+    get host() { const h = U.hosts[this.getAttribute('host')], ground = this.getAttribute('ground'); return ground ? { ...h, ground } : h; }
     fit() {
       const css = getComputedStyle(this), W = this.clientWidth, H = this.clientHeight; if (!W || !H) return;
       const cell = Math.max(2, Math.ceil(H / (parseFloat(css.getPropertyValue('--rows')) || 25)));
